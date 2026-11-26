@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMainWindow,
     QPushButton,
-    QSizePolicy,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -28,7 +27,6 @@ class BodyPanel(QWidget):
     def __init__(
         self,
         name: str,
-        color: str,
         initial_temperature: int,
         slider_on_right: bool = False,
         parent: QWidget | None = None,
@@ -52,9 +50,6 @@ class BodyPanel(QWidget):
         self.body_block = QFrame()
         self.body_block.setObjectName("bodyBlock")
         self.body_block.setFixedSize(96, 130)
-        self.body_block.setStyleSheet(
-            f"QFrame#bodyBlock {{ background-color: {color}; border-radius: 5px; }}"
-        )
         body_layout.addWidget(self.body_block, alignment=Qt.AlignmentFlag.AlignHCenter)
 
         self.temperature_value = QLabel()
@@ -115,6 +110,23 @@ class BodyPanel(QWidget):
 
     def _show_temperature(self, value: int) -> None:
         self.temperature_value.setText(f"{value:.1f} °C")
+        cold = QColor("#3478c8")
+        hot = QColor("#ef2929")
+        ratio = max(0.0, min(1.0, value / 250))
+        color = QColor(
+            round(cold.red() + (hot.red() - cold.red()) * ratio),
+            round(cold.green() + (hot.green() - cold.green()) * ratio),
+            round(cold.blue() + (hot.blue() - cold.blue()) * ratio),
+        )
+        light = color.lighter(140).name()
+        dark = color.darker(135).name()
+        self.body_block.setStyleSheet(
+            "QFrame#bodyBlock {"
+            f"background: qlineargradient(x1:0, y1:0, x2:1, y2:1,"
+            f" stop:0 {light}, stop:1 {dark});"
+            "border-radius: 5px;"
+            "}"
+        )
         self.temperature_changed.emit(float(value))
 
 
@@ -127,7 +139,6 @@ class TemperatureGraph(QWidget):
         super().__init__(parent)
         self.temperatures = temperatures
         self.setMinimumSize(520, 340)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
     def set_temperatures(self, left: float, right: float) -> None:
         self.temperatures = (left, right)
@@ -199,7 +210,7 @@ class GraphWindow(QDialog):
         self.resize(680, 460)
         layout = QVBoxLayout(self)
         self.graph = TemperatureGraph(temperatures, self)
-        layout.addWidget(self.graph)
+        layout.addWidget(self.graph, 1)
 
     def set_temperatures(self, left: float, right: float) -> None:
         self.graph.set_temperatures(left, right)
@@ -235,8 +246,8 @@ class HeatTransferWindow(QMainWindow):
 
         simulation = QHBoxLayout()
         simulation.setSpacing(18)
-        self.left_body = BodyPanel("Body 1", "#ff0000", 200)
-        self.right_body = BodyPanel("Body 2", "#161616", 0, slider_on_right=True)
+        self.left_body = BodyPanel("Body 1", 200)
+        self.right_body = BodyPanel("Body 2", 0, slider_on_right=True)
         self.left_body.temperature_changed.connect(self._update_left_temperature)
         self.right_body.temperature_changed.connect(self._update_right_temperature)
 

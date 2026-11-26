@@ -1,17 +1,16 @@
-from __future__ import annotations
-
 import sys
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import (
     QApplication,
     QDialog,
     QFrame,
+    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QMainWindow,
+    QProgressBar,
     QPushButton,
     QSlider,
     QVBoxLayout,
@@ -21,16 +20,25 @@ from PySide6.QtWidgets import (
 from about import AboutWindow
 
 
+def mix_hex_colors(start, end, ratio):
+    channels = []
+    for index in (1, 3, 5):
+        start_value = int(start[index:index + 2], 16)
+        end_value = int(end[index:index + 2], 16)
+        channels.append(round(start_value + (end_value - start_value) * ratio))
+    return "#" + "".join(f"{channel:02x}" for channel in channels)
+
+
 class BodyPanel(QWidget):
     temperature_changed = Signal(float)
 
     def __init__(
         self,
-        name: str,
-        initial_temperature: int,
-        slider_on_right: bool = False,
-        parent: QWidget | None = None,
-    ) -> None:
+        name,
+        initial_temperature,
+        slider_on_right=False,
+        parent=None,
+    ):
         super().__init__(parent)
         self.name = name
         self.setMinimumWidth(255)
@@ -86,10 +94,10 @@ class BodyPanel(QWidget):
 
     @staticmethod
     def _value_row(
-        label_text: str,
-        value_widget: QWidget,
-        label_on_right: bool = False,
-    ) -> QHBoxLayout:
+        label_text,
+        value_widget,
+        label_on_right=False,
+    ):
         row = QHBoxLayout()
         label = QLabel(label_text)
         label.setMinimumWidth(48)
@@ -102,28 +110,21 @@ class BodyPanel(QWidget):
         return row
 
     @staticmethod
-    def _data_input(value: str) -> QLineEdit:
+    def _data_input(value):
         field = QLineEdit(value)
         field.setAlignment(Qt.AlignmentFlag.AlignCenter)
         field.setMaximumWidth(130)
+        field.setReadOnly(True)
         return field
 
-    def _show_temperature(self, value: int) -> None:
+    def _show_temperature(self, value):
         self.temperature_value.setText(f"{value:.1f} °C")
-        cold = QColor("#3478c8")
-        hot = QColor("#ef2929")
         ratio = max(0.0, min(1.0, value / 250))
-        color = QColor(
-            round(cold.red() + (hot.red() - cold.red()) * ratio),
-            round(cold.green() + (hot.green() - cold.green()) * ratio),
-            round(cold.blue() + (hot.blue() - cold.blue()) * ratio),
-        )
-        light = color.lighter(140).name()
-        dark = color.darker(135).name()
+        color = mix_hex_colors("#3478c8", "#ef2929", ratio)
         self.body_block.setStyleSheet(
             "QFrame#bodyBlock {"
             f"background: qlineargradient(x1:0, y1:0, x2:1, y2:1,"
-            f" stop:0 {light}, stop:1 {dark});"
+            f" stop:0 {color}, stop:1 #202020);"
             "border-radius: 5px;"
             "}"
         )
@@ -131,80 +132,52 @@ class BodyPanel(QWidget):
 
 
 class TemperatureGraph(QWidget):
-    def __init__(
-        self,
-        temperatures: tuple[float, float],
-        parent: QWidget | None = None,
-    ) -> None:
+    def __init__(self, temperatures, parent=None):
         super().__init__(parent)
-        self.temperatures = temperatures
-        self.setMinimumSize(520, 340)
+        layout = QVBoxLayout(self)
+        title = QLabel("Current body temperatures")
+        title.setObjectName("graphTitle")
+        layout.addWidget(title)
 
-    def set_temperatures(self, left: float, right: float) -> None:
-        self.temperatures = (left, right)
-        self.update()
+        form = QFormLayout()
+        self.left_bar = self._create_bar("#ef2929")
+        self.right_bar = self._create_bar("#3478c8")
+        form.addRow("Body 1", self.left_bar)
+        form.addRow("Body 2", self.right_bar)
+        layout.addLayout(form)
+        layout.addStretch()
+        self.set_temperatures(*temperatures)
 
-    def paintEvent(self, event: object) -> None:
-        del event
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        plot = self.rect().adjusted(66, 24, -28, -58)
-
-        painter.setPen(QPen(QColor("#cfd6df"), 1))
-        for step in range(6):
-            y = plot.top() + plot.height() * step / 5
-            painter.drawLine(plot.left(), round(y), plot.right(), round(y))
-            painter.setPen(QColor("#667085"))
-            painter.drawText(
-                4,
-                round(y) - 9,
-                52,
-                18,
-                Qt.AlignmentFlag.AlignRight,
-                f"{250 - step * 50} °C",
-            )
-            painter.setPen(QPen(QColor("#cfd6df"), 1))
-
-        maximum = 250.0
-        bar_width = min(90, plot.width() // 4)
-        for index, (name, temperature, color) in enumerate(
-            (
-                ("Body 1", self.temperatures[0], "#ff0000"),
-                ("Body 2", self.temperatures[1], "#161616"),
-            )
-        ):
-            center = plot.left() + plot.width() * (index + 1) / 3
-            height = max(0, min(plot.height(), temperature / maximum * plot.height()))
-            x = round(center - bar_width / 2)
-            y = round(plot.bottom() - height)
-            painter.fillRect(x, y, bar_width, round(height), QColor(color))
-            painter.setPen(QColor("#344054"))
-            painter.drawText(
-                round(center - 55),
-                plot.bottom() + 24,
-                110,
-                22,
-                Qt.AlignmentFlag.AlignCenter,
-                f"{name}: {temperature:.1f} °C",
-            )
-
-        painter.setPen(QColor("#344054"))
-        painter.drawText(
-            plot.left(),
-            4,
-            plot.width(),
-            22,
-            Qt.AlignmentFlag.AlignCenter,
-            "Current body temperatures",
+    @staticmethod
+    def _create_bar(color):
+        bar = QProgressBar()
+        bar.setRange(0, 250)
+        bar.setTextVisible(True)
+        bar.setStyleSheet(
+            "QProgressBar {"
+            "border: 1px solid #c9c9c9;"
+            "border-radius: 4px;"
+            "background: white;"
+            "text-align: center;"
+            "min-height: 24px;"
+            "}"
+            f"QProgressBar::chunk {{ background-color: {color}; }}"
         )
+        return bar
+
+    def set_temperatures(self, left, right):
+        self.left_bar.setValue(round(left))
+        self.left_bar.setFormat(f"{left:.1f} °C")
+        self.right_bar.setValue(round(right))
+        self.right_bar.setFormat(f"{right:.1f} °C")
 
 
 class GraphWindow(QDialog):
     def __init__(
         self,
-        temperatures: tuple[float, float],
-        parent: QWidget | None = None,
-    ) -> None:
+        temperatures,
+        parent=None,
+    ):
         super().__init__(parent)
         self.setWindowTitle("Temperature Graphs")
         self.resize(680, 460)
@@ -212,18 +185,18 @@ class GraphWindow(QDialog):
         self.graph = TemperatureGraph(temperatures, self)
         layout.addWidget(self.graph, 1)
 
-    def set_temperatures(self, left: float, right: float) -> None:
+    def set_temperatures(self, left, right):
         self.graph.set_temperatures(left, right)
 
 
 class HeatTransferWindow(QMainWindow):
-    def __init__(self) -> None:
+    def __init__(self):
         super().__init__()
         self.setWindowTitle("Heat Transfer")
         self.resize(960, 520)
         self.setMinimumSize(820, 500)
-        self.about_window: AboutWindow | None = None
-        self.graph_window: GraphWindow | None = None
+        self.about_window = None
+        self.graph_window = None
         self.temperatures = [200.0, 0.0]
 
         central = QWidget()
@@ -301,7 +274,7 @@ class HeatTransferWindow(QMainWindow):
             """
         )
 
-    def _create_center_controls(self) -> QWidget:
+    def _create_center_controls(self):
         center = QWidget()
         center.setMinimumWidth(155)
         layout = QVBoxLayout(center)
@@ -316,6 +289,7 @@ class HeatTransferWindow(QMainWindow):
         self.conductivity_input = QLineEdit("1.00")
         self.conductivity_input.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.conductivity_input.setMaximumWidth(100)
+        self.conductivity_input.setReadOnly(True)
         conductivity_row.addStretch()
         conductivity_row.addWidget(self.conductivity_input)
         conductivity_row.addStretch()
@@ -346,28 +320,28 @@ class HeatTransferWindow(QMainWindow):
         layout.addWidget(graphs_button)
         return center
 
-    def _update_start_button(self, started: bool) -> None:
+    def _update_start_button(self, started):
         self.start_button.setText("Stop" if started else "Start")
 
-    def _update_left_temperature(self, value: float) -> None:
+    def _update_left_temperature(self, value):
         self.temperatures[0] = value
         self._refresh_graph()
 
-    def _update_right_temperature(self, value: float) -> None:
+    def _update_right_temperature(self, value):
         self.temperatures[1] = value
         self._refresh_graph()
 
-    def _refresh_graph(self) -> None:
+    def _refresh_graph(self):
         if self.graph_window is not None:
             self.graph_window.set_temperatures(*self.temperatures)
 
-    def show_graphs(self) -> None:
+    def show_graphs(self):
         self.graph_window = GraphWindow(tuple(self.temperatures), self)
         self.graph_window.show()
         self.graph_window.raise_()
         self.graph_window.activateWindow()
 
-    def show_about(self) -> None:
+    def show_about(self):
         if self.about_window is None:
             self.about_window = AboutWindow()
         self.about_window.show()
@@ -375,7 +349,7 @@ class HeatTransferWindow(QMainWindow):
         self.about_window.activateWindow()
 
 
-def main() -> None:
+def main():
     app = QApplication(sys.argv)
     window = HeatTransferWindow()
     window.show()

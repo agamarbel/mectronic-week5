@@ -18,5 +18,8 @@ class Body:
         self.temperature = self.temperature + delta_temp
         return self.temperature
 
-
+if __name__ =="__main__":
+    body1=  Body(100,0.15,200)
+    print(body1.add_heat(20))
+    print(body1.add_heat(-40))
 

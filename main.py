@@ -1,407 +1,367 @@
+"""Visual-only main window for the heat transfer exercise."""
+
 import sys
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
-    QDialog,
-    QFormLayout,
+    QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QMainWindow,
     QPushButton,
     QSlider,
     QVBoxLayout,
     QWidget,
 )
 
-from about import AboutWindow
 
+class HeatTransfer(QWidget):
+    """Main window containing the heat transfer exercise controls."""
 
-class HeatTransferWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Heat Transfer")
-        self.resize(1100, 700)
-        self.setMinimumSize(980, 640)
-        self.temperatures = [200, 0]
-        self.temperature_colors = ["#38bdf8", "#38bdf8"]
-        self.graph_window = None
-        self.graph_bars = []
-        self.graph_values = []
-        self.about_window = None
+        self.setupUI()
 
-        page_widget = QWidget()
-        page_widget.setObjectName("mainPage")
-        self.setCentralWidget(page_widget)
-        page = QVBoxLayout(page_widget)
-        page.setContentsMargins(32, 26, 32, 30)
-        page.setSpacing(24)
-
-        header = QHBoxLayout()
-        heading = QVBoxLayout()
-        title = QLabel("Heat Transfer")
-        title.setObjectName("windowTitle")
-        subtitle = QLabel("Adjust each body's temperature using its slider")
-        subtitle.setObjectName("subtitle")
-        heading.addWidget(title)
-        heading.addWidget(subtitle)
-        header.addLayout(heading)
-        header.addStretch()
-        page.addLayout(header)
-
-        simulation = QHBoxLayout()
-        simulation.setSpacing(0)
-
-        left_body, self.left_slider, self.left_temperature, self.left_block = (
-            self._create_body("Body 1 — Left", 0, 200)
-        )
-        right_body, self.right_slider, self.right_temperature, self.right_block = (
-            self._create_body("Body 2 — Right", 1, 0)
-        )
-        self.left_slider.valueChanged.connect(
-            lambda value: self._update_temperature(
-                0, value, self.left_temperature, self.left_block
-            )
-        )
-        self.right_slider.valueChanged.connect(
-            lambda value: self._update_temperature(
-                1, value, self.right_temperature, self.right_block
-            )
-        )
-        self._update_temperature(
-            0, self.left_slider.value(), self.left_temperature, self.left_block
-        )
-        self._update_temperature(
-            1, self.right_slider.value(), self.right_temperature, self.right_block
-        )
-
-        simulation.addWidget(left_body, 1)
-        left_link = QWidget()
-        left_link.setObjectName("bridgeLink")
-        left_link.setFixedWidth(28)
-        left_link.setFixedHeight(24)
-        simulation.addWidget(left_link)
-        simulation.addWidget(self._create_center_controls())
-        right_link = QWidget()
-        right_link.setObjectName("bridgeLink")
-        right_link.setFixedWidth(28)
-        right_link.setFixedHeight(24)
-        simulation.addWidget(right_link)
-        simulation.addWidget(right_body, 1)
-        page.addLayout(simulation, 1)
+    def setupUI(self):
+        self.setWindowTitle("Heat Transfer Lab")
+        self.resize(1120, 700)
+        self.setMinimumSize(900, 600)
+        self.setObjectName("heatTransferWindow")
 
         self.setStyleSheet(
             """
-            QWidget#mainPage { background: #0b1220; color: #e2e8f0; }
-            QLabel { color: #cbd5e1; }
-            QLabel#windowTitle { color: #f8fafc; font-size: 28px; font-weight: 700; }
-            QLabel#subtitle { color: #94a3b8; font-size: 14px; }
-            QWidget#bodyPanel {
-                background: #111b2d;
-                border: 1px solid #26354a;
+            QWidget#heatTransferWindow {
+                background-color: #f3f6fb;
+                color: #17243b;
+                font-family: "Segoe UI", "Arial", sans-serif;
+            }
+            QLabel {
+                background: transparent;
+            }
+            QLabel#eyebrow {
+                color: #74839b;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 2px;
+            }
+            QLabel#pageTitle {
+                color: #17243b;
+                font-size: 29px;
+                font-weight: 700;
+            }
+            QLabel#subtitle {
+                color: #78869c;
+                font-size: 13px;
+            }
+            QLabel#readyBadge {
+                color: #368a70;
+                background-color: #e3f4ed;
+                border-radius: 12px;
+                padding: 8px 13px;
+                font-size: 11px;
+                font-weight: 700;
+            }
+            QFrame#bodyCard, QFrame#controlCard {
+                background-color: #ffffff;
+                border: 1px solid #e5eaf2;
                 border-radius: 18px;
             }
-            QLabel#bodyTitle { color: #f1f5f9; font-size: 19px; font-weight: 700; }
-            QLabel#bodyBlock {
-                border: 1px solid rgba(255, 255, 255, 70);
-                border-radius: 12px;
-                color: white;
-                font-size: 15px;
+            QLabel#cardKicker {
+                color: #8996a9;
+                font-size: 10px;
+                font-weight: 700;
+                letter-spacing: 1.6px;
+            }
+            QLabel#bodyTitle {
+                color: #17243b;
+                font-size: 20px;
                 font-weight: 700;
             }
             QLabel#temperatureValue {
-                background: #172b45;
-                color: #e0f2fe;
-                border: 1px solid #2d4868;
-                border-radius: 9px;
-                padding: 9px;
-                min-height: 28px;
-                font-size: 19px;
+                font-size: 40px;
                 font-weight: 700;
             }
-            QLineEdit {
-                background: #0d1728;
-                color: #e2e8f0;
-                border: 1px solid #35445a;
-                border-radius: 7px;
-                padding: 8px;
-                min-height: 22px;
+            QLabel#temperatureUnit {
+                color: #7d8ba0;
+                font-size: 15px;
+                font-weight: 600;
+                padding-bottom: 5px;
+            }
+            QLabel#fieldLabel {
+                color: #7b899e;
+                font-size: 12px;
+                font-weight: 600;
+            }
+            QLineEdit[readOnly="true"] {
+                background-color: #f7f9fc;
+                border: 1px solid #e7ecf3;
+                border-radius: 9px;
+                color: #40516a;
+                padding: 10px 12px;
                 font-size: 13px;
+                selection-background-color: #dce5f2;
             }
-            QLineEdit:read-only { background: #0d1728; }
-            QWidget#centerPanel {
-                background: #152238;
-                border: 1px solid #2c405b;
-                border-radius: 16px;
-            }
-            QWidget#conductor, QWidget#bridgeLink {
-                background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #475569, stop:1 #94a3b8);
-                border: 1px solid #64748b;
-                border-radius: 7px;
-            }
-            QLabel#bridgeDescription { color: #a9bdd5; font-size: 12px; }
-            QSlider::groove:vertical {
-                width: 7px;
-                background: #263449;
+            QSlider::groove:horizontal {
+                height: 6px;
+                background: #e9edf4;
                 border-radius: 3px;
             }
-            QSlider::handle:vertical {
-                height: 20px;
-                margin: 0 -7px;
-                border: 2px solid #dbeafe;
+            QSlider::sub-page:horizontal {
+                border-radius: 3px;
+            }
+            QSlider::handle:horizontal {
+                width: 18px;
+                height: 18px;
+                margin: -7px 0;
+                border: 3px solid #ffffff;
                 border-radius: 10px;
-                background: #60a5fa;
+            }
+            QSlider#hotSlider::sub-page:horizontal {
+                background: #ef805d;
+            }
+            QSlider#hotSlider::handle:horizontal {
+                background: #ef805d;
+            }
+            QSlider#coldSlider::sub-page:horizontal {
+                background: #4b9ed4;
+            }
+            QSlider#coldSlider::handle:horizontal {
+                background: #4b9ed4;
             }
             QPushButton {
                 min-height: 42px;
-                padding: 0 16px;
-                border: 1px solid #35445a;
-                border-radius: 9px;
-                background: #1b2940;
-                color: #e2e8f0;
+                border: 1px solid #e3e9f1;
+                border-radius: 10px;
+                background-color: #ffffff;
+                color: #43536b;
+                font-size: 13px;
                 font-weight: 600;
             }
-            QPushButton:hover { background: #263854; }
+            QPushButton:hover {
+                background-color: #f5f8fc;
+                border-color: #cbd6e5;
+            }
             QPushButton#startButton {
-                min-height: 54px;
-                background: #22c55e;
-                border: 1px solid #4ade80;
-                color: #052e16;
-                font-size: 17px;
+                min-height: 52px;
+                border: none;
+                background-color: #263d5b;
+                color: #ffffff;
+                font-size: 15px;
                 font-weight: 700;
             }
-            QPushButton#startButton:hover { background: #4ade80; }
+            QPushButton#startButton:hover {
+                background-color: #324e70;
+            }
             QPushButton#startButton:checked {
-                background: #f97316;
-                border-color: #fdba74;
-                color: white;
-            }
-            QPushButton#startButton:checked:hover { background: #ea580c; }
-            QPushButton#secondaryButton {
-                background: #1a2b43;
-                color: #bfdbfe;
-                border-color: #344b68;
-            }
-            QPushButton#secondaryButton:hover { background: #263d5b; }
-            QDialog#graphWindow {
-                background: #0b1220;
-                color: #e2e8f0;
+                background-color: #d96f4e;
+                color: #ffffff;
             }
             """
         )
 
-    def _create_body(self, title, index, initial_temperature):
-        panel = QWidget()
-        panel.setObjectName("bodyPanel")
-        panel.setMinimumWidth(310)
-        layout = QVBoxLayout(panel)
-        if index == 0:
-            layout.setContentsMargins(20, 20, 0, 20)
-        else:
-            layout.setContentsMargins(0, 20, 20, 20)
-        layout.setSpacing(16)
+        page_layout = QVBoxLayout(self)
+        page_layout.setContentsMargins(42, 34, 42, 38)
+        page_layout.setSpacing(28)
 
-        body_title = QLabel(title)
-        body_title.setObjectName("bodyTitle")
-        body_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(body_title)
+        header_layout = QHBoxLayout()
+        header_layout.setSpacing(18)
 
-        temperature_area = QHBoxLayout()
-        temperature_area.setSpacing(18)
-        slider = QSlider(Qt.Orientation.Vertical)
-        slider.setRange(0, 250)
-        slider.setValue(initial_temperature)
-        slider.setTickPosition(QSlider.TickPosition.TicksBothSides)
-        slider.setTickInterval(50)
-        slider.setMinimumHeight(190)
+        heading_layout = QVBoxLayout()
+        heading_layout.setSpacing(5)
 
-        body_block = QLabel(f"BODY {index + 1}")
-        body_block.setObjectName("bodyBlock")
-        body_block.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        body_block.setFixedSize(104, 142)
+        eyebrow = QLabel("THERMAL SYSTEMS")
+        eyebrow.setObjectName("eyebrow")
+        heading_layout.addWidget(eyebrow)
 
-        if index == 0:
-            temperature_area.addWidget(slider)
-            temperature_area.addStretch()
-            temperature_area.addWidget(body_block)
-        else:
-            temperature_area.addWidget(body_block)
-            temperature_area.addStretch()
-            temperature_area.addWidget(slider)
-        layout.addLayout(temperature_area, 1)
+        title = QLabel("Heat Transfer Lab")
+        title.setObjectName("pageTitle")
+        heading_layout.addWidget(title)
 
-        temperature_value = QLabel(f"{initial_temperature:.1f} °C")
-        temperature_value.setObjectName("temperatureValue")
-        temperature_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        subtitle = QLabel("Configure two bodies and explore thermal exchange.")
+        subtitle.setObjectName("subtitle")
+        heading_layout.addWidget(subtitle)
+        header_layout.addLayout(heading_layout)
+        header_layout.addStretch()
 
-        fields = QFormLayout()
-        fields.setHorizontalSpacing(12)
-        fields.setVerticalSpacing(10)
-        fields.addRow("Temperature", temperature_value)
-        fields.addRow("Mass", self._read_only_field("10.00 kg"))
-        fields.addRow("H. Cap.", self._read_only_field("0.40 J/(kg·°C)"))
-        if index == 0:
-            fields.setContentsMargins(0, 0, 20, 0)
-        else:
-            fields.setContentsMargins(20, 0, 0, 0)
-        layout.addLayout(fields)
+        ready_badge = QLabel("●  READY")
+        ready_badge.setObjectName("readyBadge")
+        ready_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        header_layout.addWidget(ready_badge, alignment=Qt.AlignmentFlag.AlignTop)
+        page_layout.addLayout(header_layout)
 
-        return panel, slider, temperature_value, body_block
+        cards_layout = QGridLayout()
+        cards_layout.setContentsMargins(0, 0, 0, 0)
+        cards_layout.setHorizontalSpacing(18)
+        cards_layout.setVerticalSpacing(18)
+        cards_layout.setColumnStretch(0, 1)
+        cards_layout.setColumnStretch(1, 0)
+        cards_layout.setColumnStretch(2, 1)
 
-    @staticmethod
-    def _read_only_field(value):
-        field = QLineEdit(value)
-        field.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        field.setReadOnly(True)
-        return field
-
-    def _create_center_controls(self):
-        center = QWidget()
-        center.setObjectName("centerPanel")
-        center.setMinimumWidth(230)
-        center.setMaximumWidth(250)
-        layout = QVBoxLayout(center)
-        layout.setContentsMargins(0, 20, 0, 20)
-        layout.setSpacing(14)
-
-        title = QLabel("Thermal bridge")
-        title.setObjectName("bodyTitle")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-
-        conductivity = QFormLayout()
-        conductivity.setVerticalSpacing(8)
-        self.conductivity_field = self._read_only_field("1.00 W/(m·°C)")
-        conductivity.addRow("Conductivity", self.conductivity_field)
-        layout.addLayout(conductivity)
-
-        description = QLabel("Heat flows between the bodies")
-        description.setObjectName("bridgeDescription")
-        description.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(description)
-
-        layout.addStretch(1)
-        connector = QWidget()
-        connector.setObjectName("conductor")
-        connector.setFixedHeight(24)
-        layout.addWidget(connector)
-        layout.addStretch(3)
-
-        self.start_button = QPushButton("Start")
-        self.start_button.setObjectName("startButton")
-        self.start_button.setCheckable(True)
-        self.start_button.toggled.connect(self._update_start_button)
-        layout.addWidget(self.start_button)
-
-        buttons = QHBoxLayout()
-        graphs_button = QPushButton("Graphs")
-        graphs_button.setObjectName("secondaryButton")
-        graphs_button.clicked.connect(self.show_graphs)
-        about_button = QPushButton("About")
-        about_button.setObjectName("secondaryButton")
-        about_button.clicked.connect(self.show_about)
-        buttons.addWidget(graphs_button)
-        buttons.addWidget(about_button)
-        layout.addLayout(buttons)
-        return center
-
-    def _update_temperature(self, index, value, label, body_block):
-        self.temperatures[index] = value
-        label.setText(f"{value:.1f} °C")
-        ratio = max(0, min(1, value / 250))
-        red = round(56 + (249 - 56) * ratio)
-        green = round(189 + (115 - 189) * ratio)
-        blue = round(248 + (22 - 248) * ratio)
-        color = f"#{red:02x}{green:02x}{blue:02x}"
-        self.temperature_colors[index] = color
-        body_block.setStyleSheet(
-            "QLabel#bodyBlock {"
-            f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1,"
-            f" stop:0 {color}, stop:1 #1e293b);"
-            "}"
+        hot_card, hot_slider, hot_temperature = self._create_body_card(
+            body_number="BODY 01",
+            body_title="Hot body",
+            accent="#ef805d",
+            slider_name="hotSlider",
+            initial_temperature=75,
         )
-        if self.graph_window is not None:
-            self.graph_values[index].setText(f"{value:.1f} °C")
-            self.graph_bars[index].setFixedWidth(max(2, round(value / 250 * 240)))
-            self.graph_bars[index].setStyleSheet(
-                "QLabel {"
-                f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-                f" stop:0 {color}, stop:1 #1e293b);"
-                "border-radius: 6px;"
-                "}"
-            )
+        cold_card, cold_slider, cold_temperature = self._create_body_card(
+            body_number="BODY 02",
+            body_title="Cold body",
+            accent="#4b9ed4",
+            slider_name="coldSlider",
+            initial_temperature=25,
+        )
+        hot_slider.valueChanged.connect(
+            lambda value: hot_temperature.setText(str(value))
+        )
+        cold_slider.valueChanged.connect(
+            lambda value: cold_temperature.setText(str(value))
+        )
 
-    def _update_start_button(self, started):
-        self.start_button.setText("Stop" if started else "Start")
+        controls_card = self._create_controls_card()
 
-    def show_graphs(self):
-        self.graph_window = QDialog(self)
-        self.graph_window.setObjectName("graphWindow")
-        self.graph_window.setWindowTitle("Temperature graphs")
-        self.graph_window.resize(620, 280)
-        layout = QVBoxLayout(self.graph_window)
-        layout.setContentsMargins(24, 24, 24, 24)
+        cards_layout.addWidget(hot_card, 0, 0)
+        cards_layout.addWidget(controls_card, 0, 1)
+        cards_layout.addWidget(cold_card, 0, 2)
+        page_layout.addLayout(cards_layout, stretch=1)
+
+        footer = QLabel("All parameter values are read-only in this visual prototype.")
+        footer.setObjectName("subtitle")
+        footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        page_layout.addWidget(footer)
+
+    def _create_body_card(
+        self, body_number, body_title, accent, slider_name, initial_temperature
+    ):
+        card = QFrame()
+        card.setObjectName("bodyCard")
+        card.setMinimumWidth(250)
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(24, 25, 24, 24)
         layout.setSpacing(18)
 
-        title = QLabel("Current body temperatures")
-        title.setObjectName("bodyTitle")
-        layout.addWidget(title)
+        kicker = QLabel(body_number)
+        kicker.setObjectName("cardKicker")
+        layout.addWidget(kicker)
 
-        self.graph_bars = []
-        self.graph_values = []
-        for index, name in enumerate(("Body 1 — Left", "Body 2 — Right")):
-            row = QHBoxLayout()
-            name_label = QLabel(name)
-            name_label.setMinimumWidth(120)
+        name_row = QHBoxLayout()
+        name_row.setSpacing(10)
+        accent_mark = QLabel("●")
+        accent_mark.setStyleSheet(f"color: {accent}; font-size: 16px;")
+        name_row.addWidget(accent_mark)
+        name = QLabel(body_title)
+        name.setObjectName("bodyTitle")
+        name_row.addWidget(name)
+        name_row.addStretch()
+        layout.addLayout(name_row)
 
-            track = QWidget()
-            track.setFixedSize(240, 26)
-            track.setStyleSheet(
-                "background: #1e293b; border: 1px solid #334155; border-radius: 6px;"
-            )
-            track_layout = QHBoxLayout(track)
-            track_layout.setContentsMargins(0, 0, 0, 0)
-            track_layout.setSpacing(0)
-            bar = QLabel()
-            bar.setFixedHeight(26)
-            bar.setStyleSheet(
-                "QLabel {"
-                f"background: qlineargradient(x1:0, y1:0, x2:1, y2:0,"
-                f" stop:0 {self.temperature_colors[index]}, stop:1 #1e293b);"
-                "border-radius: 6px;"
-                "}"
-            )
-            bar.setFixedWidth(max(2, round(self.temperatures[index] / 250 * 240)))
-            track_layout.addWidget(bar)
-            track_layout.addStretch()
+        temperature_row = QHBoxLayout()
+        temperature_row.setSpacing(5)
+        temperature = QLabel(str(initial_temperature))
+        temperature.setObjectName("temperatureValue")
+        temperature.setStyleSheet(f"color: {accent};")
+        temperature.setMinimumWidth(105)
+        temperature.setAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
+        temperature_row.addWidget(temperature)
+        unit = QLabel("°C")
+        unit.setObjectName("temperatureUnit")
+        temperature_row.addWidget(unit, alignment=Qt.AlignmentFlag.AlignBottom)
+        temperature_row.addStretch()
+        layout.addLayout(temperature_row)
 
-            value_label = QLabel(f"{self.temperatures[index]:.1f} °C")
-            value_label.setMinimumWidth(72)
-            row.addWidget(name_label)
-            row.addWidget(track)
-            row.addWidget(value_label)
-            layout.addLayout(row)
-            self.graph_bars.append(bar)
-            self.graph_values.append(value_label)
+        slider = QSlider(Qt.Orientation.Horizontal)
+        slider.setObjectName(slider_name)
+        slider.setRange(0, 100)
+        slider.setValue(initial_temperature)
+        slider.setTickPosition(QSlider.TickPosition.NoTicks)
+        slider.setAccessibleName(f"{body_title} temperature")
+        layout.addWidget(slider)
+
+        range_row = QHBoxLayout()
+        low_label = QLabel("0 °C")
+        high_label = QLabel("100 °C")
+        low_label.setObjectName("subtitle")
+        high_label.setObjectName("subtitle")
+        range_row.addWidget(low_label)
+        range_row.addStretch()
+        range_row.addWidget(high_label)
+        layout.addLayout(range_row)
+
+        separator = QFrame()
+        separator.setFrameShape(QFrame.Shape.HLine)
+        separator.setStyleSheet("color: #edf0f5;")
+        layout.addWidget(separator)
+
+        layout.addWidget(self._field_label("BODY PROPERTIES"))
+        layout.addWidget(self._read_only_field("Mass", "—"))
+        layout.addWidget(self._read_only_field("H. Cap.", "—"))
         layout.addStretch()
 
-        self.graph_window.show()
+        return card, slider, temperature
 
-    def show_about(self):
-        if self.about_window is None:
-            self.about_window = AboutWindow()
-        self.about_window.show()
-        self.about_window.raise_()
-        self.about_window.activateWindow()
+    def _create_controls_card(self):
+        card = QFrame()
+        card.setObjectName("controlCard")
+        card.setFixedWidth(218)
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(18, 25, 18, 22)
+        layout.setSpacing(14)
 
+        kicker = QLabel("SIMULATION")
+        kicker.setObjectName("cardKicker")
+        kicker.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(kicker)
 
-def main():
-    app = QApplication(sys.argv)
-    window = HeatTransferWindow()
-    window.show()
-    sys.exit(app.exec())
+        layout.addWidget(self._field_label("CONDUCTIVITY"))
+        layout.addWidget(self._read_only_field("Conductivity", "—"))
+        layout.addStretch()
+
+        start_button = QPushButton("Start")
+        start_button.setObjectName("startButton")
+        start_button.setCheckable(True)
+        start_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        start_button.setAccessibleName("Start simulation")
+        layout.addWidget(start_button)
+
+        graphs_button = QPushButton("Graphs")
+        graphs_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        layout.addWidget(graphs_button)
+
+        about_button = QPushButton("About")
+        about_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        layout.addWidget(about_button)
+        layout.addStretch()
+
+        return card
+
+    @staticmethod
+    def _field_label(text):
+        label = QLabel(text)
+        label.setObjectName("fieldLabel")
+        return label
+
+    def _read_only_field(self, label_text, value):
+        field_layout = QVBoxLayout()
+        field_layout.setSpacing(6)
+        field_layout.addWidget(self._field_label(label_text))
+
+        field = QLineEdit(value)
+        field.setReadOnly(True)
+        field.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        field.setAccessibleName(label_text)
+        field_layout.addWidget(field)
+
+        wrapper = QWidget()
+        wrapper.setLayout(field_layout)
+        return wrapper
 
 
 if __name__ == "__main__":
-    main()
+    app = QApplication(sys.argv)
+    window = HeatTransfer()
+    window.show()
+    sys.exit(app.exec())

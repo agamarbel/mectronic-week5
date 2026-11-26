@@ -1,13 +1,19 @@
-import csv
-import os
-import sys
-from pathlib import Path
 
-if sys.platform == "darwin":
-    qt_platform_plugins = (
-        Path(__file__).resolve().parent.parent / "qtplugins" / "platforms"
-    )
-    if qt_platform_plugins.is_dir():
-        os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = str(qt_platform_plugins)
+class Body:
+    def __init__(self, mass, heat_capacity,temperature):
 
-from PySide6.QtWidgets import (    QApplication)
+        self.mass= mass
+        self.temperature = temperature
+        self.heat_capacity= heat_capacity
+
+        if mass<= 0:
+            print('Mass must be greater than 0 kg')
+        if  heat_capacity <=0:
+             print(' Heat capacity must be greater than 0')
+        if temperature < 0:
+             print('Temperature must be 0 or higher')
+
+
+
+
+

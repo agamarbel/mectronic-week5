@@ -3,6 +3,7 @@
 import sys
 
 from about import AboutWindow
+from graph import GraphWindow
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
@@ -450,6 +451,7 @@ class HeatTransfer(QWidget):
         graphs_button = QPushButton("Graphs")
         graphs_button.setMinimumWidth(120)
         self.graphs_button = graphs_button
+        self.graphs_button.clicked.connect(self._open_graph_window)
         layout.addWidget(graphs_button)
 
         about_button = QPushButton("About")
@@ -518,6 +520,13 @@ class HeatTransfer(QWidget):
         self.about_window.show()
         self.about_window.raise_()
         self.about_window.activateWindow()
+
+    def _open_graph_window(self):
+        if self.graph_window is None:
+            self.graph_window = GraphWindow(self)
+        self.graph_window.show()
+        self.graph_window.raise_()
+        self.graph_window.activateWindow()
 
     def _temperature_color(self, temperature):
         colors = [

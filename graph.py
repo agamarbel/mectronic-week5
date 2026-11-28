@@ -1,0 +1,251 @@
+"""Simple graph window for the current body temperatures."""
+
+import csv
+import time
+
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
+from matplotlib.figure import Figure
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+
+class GraphWindow(QWidget):
+    def __init__(self, main_window=None):
+        super().__init__()
+        self.main_window = main_window
+        self.setWindowTitle("Temperature Graphs")
+        self.resize(960, 620)
+        self.setMinimumSize(900, 560)
+        self.setObjectName("graphWindow")
+        self.samples = []
+        self.started_at = None
+
+        self.setStyleSheet(
+            """
+            QWidget#graphWindow {
+                background-color: #eef2f7;
+                color: #17243b;
+            }
+            QWidget#plotCard, QWidget#graphControlCard {
+                background-color: #ffffff;
+                border: 1px solid #dce3ec;
+                border-radius: 18px;
+            }
+            QLabel#eyebrow, QLabel#cardKicker {
+                color: #8996a9;
+                font-size: 10px;
+                font-weight: 700;
+            }
+            QLabel#pageTitle {
+                color: #17243b;
+                font-size: 24px;
+                font-weight: 700;
+            }
+            QLabel#subtitle, QLabel#axisLabel {
+                color: #78869c;
+                font-size: 13px;
+            }
+            QLabel#hotBodyTag, QLabel#coldBodyTag {
+                border-radius: 8px;
+                padding: 6px 10px;
+                font-size: 11px;
+                font-weight: 700;
+            }
+            QLabel#hotBodyTag {
+                color: #a95f43;
+                background-color: #fff0e9;
+            }
+            QLabel#coldBodyTag {
+                color: #3c789b;
+                background-color: #edf5fb;
+            }
+            QLabel#statusLabel {
+                color: #78869c;
+                font-size: 12px;
+            }
+            QWidget#plotCanvas {
+                background-color: #ffffff;
+                border: none;
+            }
+            QPushButton {
+                min-height: 44px;
+                border: 1px solid #dce3ec;
+                border-radius: 10px;
+                background-color: #ffffff;
+                color: #43536b;
+                font-size: 13px;
+                font-weight: 600;
+            }
+            QPushButton:hover {
+                background-color: #f5f8fc;
+                border: 1px solid #cbd6e5;
+            }
+            QPushButton#drawButton {
+                border: none;
+                background-color: #263d5b;
+                color: #ffffff;
+                font-weight: 700;
+            }
+            QPushButton#drawButton:hover {
+                background-color: #324e70;
+            }
+            """
+        )
+
+        self._create_layout()
+
+    def _create_layout(self):
+        main_layout = QHBoxLayout(self)
+        main_layout.setContentsMargins(28, 28, 28, 28)
+        main_layout.setSpacing(18)
+
+        plot_card = QWidget()
+        plot_card.setObjectName("plotCard")
+        plot_layout = QVBoxLayout(plot_card)
+        plot_layout.setContentsMargins(20, 20, 20, 20)
+        plot_layout.setSpacing(10)
+
+        eyebrow = QLabel("LIVE DATA")
+        eyebrow.setObjectName("eyebrow")
+        plot_layout.addWidget(eyebrow)
+
+        title = QLabel("Body Temperatures")
+        title.setObjectName("pageTitle")
+        plot_layout.addWidget(title)
+
+        subtitle = QLabel("Temperature vs. Time")
+        subtitle.setObjectName("subtitle")
+        plot_layout.addWidget(subtitle)
+        self.plot_canvas = self._create_chart()
+        plot_layout.addWidget(self.plot_canvas, 1)
+
+        controls_card = QWidget()
+        controls_card.setObjectName("graphControlCard")
+        controls_card.setFixedWidth(260)
+        controls_layout = QVBoxLayout(controls_card)
+        controls_layout.setContentsMargins(20, 22, 20, 22)
+        controls_layout.setSpacing(12)
+
+        controls_title = QLabel("GRAPH CONTROLS")
+        controls_title.setObjectName("cardKicker")
+        controls_layout.addWidget(controls_title)
+
+        hot_indicator = QLabel("BODY 01 · HOT")
+        hot_indicator.setObjectName("hotBodyTag")
+        controls_layout.addWidget(hot_indicator)
+
+        cold_indicator = QLabel("BODY 02 · COLD")
+        cold_indicator.setObjectName("coldBodyTag")
+        controls_layout.addWidget(cold_indicator)
+
+        controls_layout.addStretch()
+
+        self.draw_button = QPushButton("Draw")
+        self.draw_button.setObjectName("drawButton")
+        self.draw_button.clicked.connect(self._draw_graph)
+        controls_layout.addWidget(self.draw_button)
+
+        self.clear_button = QPushButton("Clear")
+        self.clear_button.clicked.connect(self._clear_graph)
+        controls_layout.addWidget(self.clear_button)
+
+        self.export_button = QPushButton("Export to CSV")
+        self.export_button.clicked.connect(self._export_to_csv)
+        controls_layout.addWidget(self.export_button)
+
+        self.status_label = QLabel()
+        self.status_label.setObjectName("statusLabel")
+        self.status_label.setWordWrap(True)
+        if self.main_window is None:
+            self.status_label.setText("Main window data is not available.")
+        else:
+            self.status_label.setText("Press Draw to record temperatures.")
+        controls_layout.addWidget(self.status_label)
+
+        main_layout.addWidget(plot_card, 1)
+        main_layout.addWidget(controls_card)
+
+    def _create_chart(self):
+        self.figure = Figure(figsize=(7, 4), facecolor="#ffffff")
+        self.axes = self.figure.add_subplot(111)
+        self.axes.set_facecolor("#ffffff")
+        self.axes.set_xlabel("Time (s)")
+        self.axes.set_ylabel("Temperature (°C)")
+        self.axes.set_xlim(0, 10)
+        self.axes.set_ylim(0, 200)
+        self.axes.grid(True, color="#e7ecf3")
+
+        self.body1_line, = self.axes.plot(
+            [], [], color="#df624d", marker="o", label="Body 1"
+        )
+        self.body2_line, = self.axes.plot(
+            [], [], color="#438fbd", marker="o", label="Body 2"
+        )
+        self.axes.legend(frameon=False)
+        self.figure.tight_layout()
+
+        canvas = FigureCanvas(self.figure)
+        canvas.setObjectName("plotCanvas")
+        canvas.setMinimumHeight(340)
+        return canvas
+
+    def _draw_graph(self):
+        if self.main_window is None:
+            self.status_label.setText("Main window data is not available.")
+            return
+
+        current_time = time.monotonic()
+        if self.started_at is None:
+            self.started_at = current_time
+        elapsed = current_time - self.started_at
+
+        hot_value = self.main_window.hot_slider.value()
+        cold_value = self.main_window.cold_slider.value()
+        self.samples.append((elapsed, hot_value, cold_value))
+        times = [sample[0] for sample in self.samples]
+        hot_temperatures = [sample[1] for sample in self.samples]
+        cold_temperatures = [sample[2] for sample in self.samples]
+        self.body1_line.set_data(times, hot_temperatures)
+        self.body2_line.set_data(times, cold_temperatures)
+        self.axes.set_xlim(0, max(10, elapsed))
+        self.plot_canvas.draw_idle()
+        self.status_label.setText(
+            "Recorded sample at " + str(round(elapsed, 2)) + " s."
+        )
+
+    def _clear_graph(self):
+        self.samples.clear()
+        self.body1_line.set_data([], [])
+        self.body2_line.set_data([], [])
+        self.started_at = None
+        self.axes.set_xlim(0, 10)
+        self.plot_canvas.draw_idle()
+        self.status_label.setText("Graph cleared.")
+
+    def _export_to_csv(self):
+        if self.main_window is None:
+            self.status_label.setText("Main window data is not available.")
+            return
+        if not self.samples:
+            self.status_label.setText("Draw a sample before exporting.")
+            return
+
+        try:
+            with open(
+                "temperature_data.csv", "w", newline="", encoding="utf-8"
+            ) as data_file:
+                writer = csv.writer(data_file)
+                writer.writerow(("Time_s", "Body_1_C", "Body_2_C"))
+                for sample in self.samples:
+                    writer.writerow(
+                        (round(sample[0], 3), sample[1], sample[2])
+                    )
+        except OSError as error:
+            self.status_label.setText("CSV export failed: " + str(error))
+        else:
+            self.status_label.setText("Saved temperature_data.csv.")

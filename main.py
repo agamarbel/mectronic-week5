@@ -535,7 +535,45 @@ class HeatTransfer(QWidget):
             self.ready_badge.setStyleSheet("")
 
     def _timer_method(self):
-        pass
+        if self.hot_body is None or self.cold_body is None:
+            return
+
+        dt = 0.1
+        q = (
+            self.conductivity
+            * (self.hot_body.temperature - self.cold_body.temperature)
+            * dt
+        )
+
+        hot_temperature = self.hot_body.add_heat(-q)
+        cold_temperature = self.cold_body.add_heat(q)
+
+        if hot_temperature < 0:
+            hot_temperature = 0
+            self.hot_body.temperature = 0
+        elif hot_temperature > 200:
+            hot_temperature = 200
+            self.hot_body.temperature = 200
+
+        if cold_temperature < 0:
+            cold_temperature = 0
+            self.cold_body.temperature = 0
+        elif cold_temperature > 200:
+            cold_temperature = 200
+            self.cold_body.temperature = 200
+
+        hot_slider_value = round(hot_temperature)
+        cold_slider_value = round(cold_temperature)
+
+        self.hot_slider.blockSignals(True)
+        self.cold_slider.blockSignals(True)
+        self.hot_slider.setValue(hot_slider_value)
+        self.cold_slider.setValue(cold_slider_value)
+        self.hot_slider.blockSignals(False)
+        self.cold_slider.blockSignals(False)
+
+        self._update_hot_temperature(hot_slider_value)
+        self._update_cold_temperature(cold_slider_value)
 
     def _open_about_window(self):
         if self.about_window is None:

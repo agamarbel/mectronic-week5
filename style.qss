@@ -1,0 +1,138 @@
+QWidget#heatTransferWindow {
+    background-color: #eef2f7;
+    color: #17243b;
+}
+QLabel#eyebrow, QLabel#cardKicker, QLabel#flowDirection,
+QLabel#hotBodyKicker, QLabel#coldBodyKicker,
+QLabel#pageTitle, QLabel#bodyTitle {
+    font-weight: 700;
+}
+QLabel#pageTitle, QLabel#bodyTitle {
+    color: #17243b;
+}
+QLabel#eyebrow {
+    color: #74839b;
+    font-size: 11px;
+}
+QLabel#pageTitle {
+    font-size: 29px;
+}
+QLabel#subtitle {
+    color: #78869c;
+    font-size: 13px;
+}
+QLabel#readyBadge {
+    color: #368a70;
+    background-color: #e3f4ed;
+    border-radius: 12px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 700;
+}
+QWidget#bodyCard, QWidget#controlCard {
+    background-color: #ffffff;
+    border: 1px solid #dce3ec;
+    border-radius: 18px;
+}
+QWidget#heatFlowTrack {
+    background-color: #fff4ef;
+    border: 1px solid #f1d8cf;
+    border-radius: 20px;
+}
+QLabel#heatArrow {
+    color: #e85e4f;
+    font-size: 21px;
+    font-weight: 700;
+}
+QWidget#tankContainer {
+    background-color: #f8fafc;
+    border: 2px solid #dfe7f0;
+    border-radius: 13px;
+}
+QWidget#liquidFill {
+    border: none;
+    border-radius: 6px;
+}
+QLabel#cardKicker, QLabel#flowDirection {
+    font-size: 10px;
+}
+QLabel#cardKicker {
+    color: #8996a9;
+}
+QLabel#flowDirection {
+    color: #8592a5;
+}
+QLabel#hotBodyKicker, QLabel#coldBodyKicker {
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 10px;
+}
+QLabel#hotBodyKicker {
+    color: #a95f43;
+    background-color: #fff0e9;
+}
+QLabel#coldBodyKicker {
+    color: #3c789b;
+    background-color: #edf5fb;
+}
+QLabel#bodyTitle {
+    font-size: 20px;
+}
+QLabel#temperatureValue {
+    font-size: 40px;
+    font-weight: 700;
+}
+QLabel#temperatureUnit, QLabel#inputLabel, QPushButton {
+    font-weight: 600;
+}
+QLabel#temperatureUnit {
+    color: #7d8ba0;
+    font-size: 15px;
+    padding: 0 0 5px 0;
+}
+QLabel#inputLabel {
+    color: #7b899e;
+    font-size: 12px;
+}
+QLabel#temperatureDifference {
+    color: #40516a;
+    background-color: #f1f5f9;
+    border: 1px solid #dce3ec;
+    border-radius: 12px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+QDoubleSpinBox, QPushButton {
+    font-size: 13px;
+}
+QDoubleSpinBox {
+    min-height: 36px;
+    background-color: #f7f9fc;
+    border: 1px solid #e7ecf3;
+    border-radius: 9px;
+    color: #40516a;
+    padding: 4px 10px;
+}
+QPushButton {
+    min-height: 44px;
+    border: 1px solid #e3e9f1;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #43536b;
+}
+QPushButton:hover {
+    background-color: #f5f8fc;
+    border: 1px solid #cbd6e5;
+}
+QPushButton#startButton {
+    min-height: 46px;
+    border: none;
+    background-color: #263d5b;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+}
+QPushButton#startButton:hover {
+    background-color: #324e70;
+}

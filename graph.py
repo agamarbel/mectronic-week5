@@ -1,8 +1,6 @@
 """Simple graph window for the current body temperatures."""
 
 import csv
-import time
-
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PySide6.QtWidgets import (
@@ -199,30 +197,45 @@ class GraphWindow(QWidget):
             self.status_label.setText("Main window data is not available.")
             return
 
-        current_time = time.monotonic()
-        if self.started_at is None:
-            self.started_at = current_time
-        elapsed = current_time - self.started_at
+        self.samples = []
+        time_history = self.main_window.time_history
+        body1_history = self.main_window.body1_temp_history
+        body2_history = self.main_window.body2_temp_history
 
-        hot_value = self.main_window.hot_slider.value()
-        cold_value = self.main_window.cold_slider.value()
-        self.samples.append((elapsed, hot_value, cold_value))
+        for index in range(len(time_history)):
+            elapsed = time_history[index]
+            hot_value = body1_history[index]
+            cold_value = body2_history[index]
+            self.samples.append((elapsed, hot_value, cold_value))
+
+        if not self.samples:
+            self.status_label.setText("No simulation history to draw.")
+            return
+
         times = [sample[0] for sample in self.samples]
         hot_temperatures = [sample[1] for sample in self.samples]
         cold_temperatures = [sample[2] for sample in self.samples]
         self.body1_line.set_data(times, hot_temperatures)
         self.body2_line.set_data(times, cold_temperatures)
+        elapsed = times[-1]
         self.axes.set_xlim(0, max(10, elapsed))
         self.plot_canvas.draw_idle()
         self.status_label.setText(
-            "Recorded sample at " + str(round(elapsed, 2)) + " s."
+            "Displayed " + str(len(self.samples)) + " samples."
         )
 
     def _clear_graph(self):
+        if self.main_window is None:
+            self.status_label.setText("Main window data is not available.")
+            return
+
         self.samples.clear()
         self.body1_line.set_data([], [])
         self.body2_line.set_data([], [])
         self.started_at = None
+        self.main_window.time_history.clear()
+        self.main_window.body1_temp_history.clear()
+        self.main_window.body2_temp_history.clear()
         self.axes.set_xlim(0, 10)
         self.plot_canvas.draw_idle()
         self.status_label.setText("Graph cleared.")
@@ -231,8 +244,12 @@ class GraphWindow(QWidget):
         if self.main_window is None:
             self.status_label.setText("Main window data is not available.")
             return
-        if not self.samples:
-            self.status_label.setText("Draw a sample before exporting.")
+
+        time_history = self.main_window.time_history
+        body1_history = self.main_window.body1_temp_history
+        body2_history = self.main_window.body2_temp_history
+        if not time_history:
+            self.status_label.setText("No simulation history to export.")
             return
 
         try:
@@ -241,9 +258,13 @@ class GraphWindow(QWidget):
             ) as data_file:
                 writer = csv.writer(data_file)
                 writer.writerow(("Time_s", "Body_1_C", "Body_2_C"))
-                for sample in self.samples:
+                for index in range(len(time_history)):
                     writer.writerow(
-                        (round(sample[0], 3), sample[1], sample[2])
+                        (
+                            round(time_history[index], 3),
+                            body1_history[index],
+                            body2_history[index],
+                        )
                     )
         except OSError as error:
             self.status_label.setText("CSV export failed: " + str(error))

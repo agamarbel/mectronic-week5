@@ -2,6 +2,7 @@
 
 import sys
 import os
+import time
 
 from about import AboutWindow
 from Body import Body
@@ -29,6 +30,10 @@ class HeatTransfer(QWidget):
         self.hot_body = None
         self.cold_body = None
         self.conductivity = 0.0
+        self.time_history = []
+        self.body1_temp_history = []
+        self.body2_temp_history = []
+        self.sim_start_time = None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._timer_method)
         self.setupUI()
@@ -384,6 +389,10 @@ class HeatTransfer(QWidget):
             self.hot_body = Body(hot_mass, hot_heat_capacity, hot_temperature)
             self.cold_body = Body(cold_mass, cold_heat_capacity, cold_temperature)
             self.conductivity = conductivity
+            self.time_history = []
+            self.body1_temp_history = []
+            self.body2_temp_history = []
+            self.sim_start_time = time.time()
 
             self.start_button.setText("Stop")
             self.ready_badge.setText("●  RUNNING")
@@ -437,6 +446,12 @@ class HeatTransfer(QWidget):
 
         self._update_hot_temperature(hot_slider_value)
         self._update_cold_temperature(cold_slider_value)
+
+        if self.sim_start_time is not None:
+            elapsed_time = time.time() - self.sim_start_time
+            self.time_history.append(elapsed_time)
+            self.body1_temp_history.append(hot_temperature)
+            self.body2_temp_history.append(cold_temperature)
 
     def _open_about_window(self):
         if self.about_window is None:

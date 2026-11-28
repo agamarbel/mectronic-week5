@@ -1,4 +1,3 @@
-"""Visual-only main window for the heat transfer exercise."""
 
 import sys
 import os
@@ -444,14 +443,27 @@ class HeatTransfer(QWidget):
         self.hot_slider.blockSignals(False)
         self.cold_slider.blockSignals(False)
 
+
         self._update_hot_temperature(hot_slider_value)
         self._update_cold_temperature(cold_slider_value)
-
+      
         if self.sim_start_time is not None:
             elapsed_time = time.time() - self.sim_start_time
             self.time_history.append(elapsed_time)
             self.body1_temp_history.append(hot_temperature)
             self.body2_temp_history.append(cold_temperature)
+
+        if abs(hot_temperature - cold_temperature) < 0.01:
+            self._stop_simulation()
+
+    def _stop_simulation(self):
+        self.timer.stop()
+        self.start_button.blockSignals(True)
+        self.start_button.setChecked(False)
+        self.start_button.blockSignals(False)
+        self.start_button.setText("Start")
+        self.ready_badge.setText("●  READY")
+        self.ready_badge.setStyleSheet("")
 
     def _open_about_window(self):
         if self.about_window is None:

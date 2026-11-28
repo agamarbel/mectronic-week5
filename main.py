@@ -2,6 +2,7 @@
 
 import sys
 
+from about import AboutWindow
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
@@ -454,6 +455,7 @@ class HeatTransfer(QWidget):
         about_button = QPushButton("About")
         about_button.setMinimumWidth(120)
         self.about_button = about_button
+        self.about_button.clicked.connect(self._open_about_window)
         layout.addWidget(about_button)
         layout.addStretch(1)
 
@@ -509,6 +511,13 @@ class HeatTransfer(QWidget):
             self.start_button.setText("Start")
             self.ready_badge.setText("●  READY")
             self.ready_badge.setStyleSheet("")
+
+    def _open_about_window(self):
+        if self.about_window is None:
+            self.about_window = AboutWindow()
+        self.about_window.show()
+        self.about_window.raise_()
+        self.about_window.activateWindow()
 
     def _temperature_color(self, temperature):
         colors = [

@@ -33,20 +33,23 @@ class HeatTransfer(QWidget):
         self.setStyleSheet(
             """
             QWidget#heatTransferWindow {
-                background-color: #f3f6fb;
+                background-color: #eef2f7;
                 color: #17243b;
-                font-family: "Segoe UI", "Arial", sans-serif;
+            }
+            QLabel#eyebrow, QLabel#cardKicker, QLabel#flowDirection,
+            QLabel#hotBodyKicker, QLabel#coldBodyKicker,
+            QLabel#pageTitle, QLabel#bodyTitle {
+                font-weight: 700;
+            }
+            QLabel#pageTitle, QLabel#bodyTitle {
+                color: #17243b;
             }
             QLabel#eyebrow {
                 color: #74839b;
                 font-size: 11px;
-                font-weight: 700;
-                letter-spacing: 2px;
             }
             QLabel#pageTitle {
-                color: #17243b;
                 font-size: 29px;
-                font-weight: 700;
             }
             QLabel#subtitle {
                 color: #78869c;
@@ -62,13 +65,13 @@ class HeatTransfer(QWidget):
             }
             QWidget#bodyCard, QWidget#controlCard {
                 background-color: #ffffff;
-                border: 1px solid #e5eaf2;
+                border: 1px solid #dce3ec;
                 border-radius: 18px;
             }
             QWidget#heatFlowTrack {
-                background-color: #fff0eb;
-                border: 1px solid #ffd9ce;
-                border-radius: 22px;
+                background-color: #fff4ef;
+                border: 1px solid #f1d8cf;
+                border-radius: 20px;
             }
             QLabel#heatArrow {
                 color: #e85e4f;
@@ -84,37 +87,58 @@ class HeatTransfer(QWidget):
                 border: none;
                 border-radius: 6px;
             }
+            QLabel#cardKicker, QLabel#flowDirection {
+                font-size: 10px;
+            }
             QLabel#cardKicker {
                 color: #8996a9;
-                font-size: 10px;
-                font-weight: 700;
-                letter-spacing: 1.6px;
             }
             QLabel#flowDirection {
                 color: #8592a5;
+            }
+            QLabel#hotBodyKicker, QLabel#coldBodyKicker {
+                border-radius: 8px;
+                padding: 5px 8px;
                 font-size: 10px;
-                font-weight: 700;
-                letter-spacing: 1px;
+            }
+            QLabel#hotBodyKicker {
+                color: #a95f43;
+                background-color: #fff0e9;
+            }
+            QLabel#coldBodyKicker {
+                color: #3c789b;
+                background-color: #edf5fb;
             }
             QLabel#bodyTitle {
-                color: #17243b;
                 font-size: 20px;
-                font-weight: 700;
             }
             QLabel#temperatureValue {
                 font-size: 40px;
                 font-weight: 700;
             }
+            QLabel#temperatureUnit, QLabel#inputLabel, QPushButton {
+                font-weight: 600;
+            }
             QLabel#temperatureUnit {
                 color: #7d8ba0;
                 font-size: 15px;
-                font-weight: 600;
-                padding-bottom: 5px;
+                padding: 0 0 5px 0;
             }
             QLabel#inputLabel {
                 color: #7b899e;
                 font-size: 12px;
-                font-weight: 600;
+            }
+            QLabel#temperatureDifference {
+                color: #40516a;
+                background-color: #f1f5f9;
+                border: 1px solid #dce3ec;
+                border-radius: 12px;
+                padding: 6px 10px;
+                font-size: 13px;
+                font-weight: 700;
+            }
+            QDoubleSpinBox, QPushButton {
+                font-size: 13px;
             }
             QDoubleSpinBox {
                 min-height: 36px;
@@ -123,48 +147,20 @@ class HeatTransfer(QWidget):
                 border-radius: 9px;
                 color: #40516a;
                 padding: 4px 10px;
-                font-size: 13px;
-            }
-            QDoubleSpinBox::up-button, QDoubleSpinBox::down-button {
-                width: 28px;
-                height: 16px;
-            }
-            QSlider::groove:horizontal {
-                height: 6px;
-                background: #e9edf4;
-                border-radius: 3px;
-            }
-            QSlider::sub-page:horizontal {
-                border-radius: 3px;
-            }
-            QSlider::handle:horizontal {
-                width: 18px;
-                height: 18px;
-                margin: -7px 0;
-                border: 3px solid #ffffff;
-                border-radius: 10px;
-            }
-            QSlider#hotSlider::sub-page:horizontal, QSlider#hotSlider::handle:horizontal {
-                background: #ef805d;
-            }
-            QSlider#coldSlider::sub-page:horizontal, QSlider#coldSlider::handle:horizontal {
-                background: #4b9ed4;
             }
             QPushButton {
-                min-height: 42px;
+                min-height: 44px;
                 border: 1px solid #e3e9f1;
                 border-radius: 10px;
                 background-color: #ffffff;
                 color: #43536b;
-                font-size: 13px;
-                font-weight: 600;
             }
             QPushButton:hover {
                 background-color: #f5f8fc;
-                border-color: #cbd6e5;
+                border: 1px solid #cbd6e5;
             }
             QPushButton#startButton {
-                min-height: 52px;
+                min-height: 46px;
                 border: none;
                 background-color: #263d5b;
                 color: #ffffff;
@@ -173,10 +169,6 @@ class HeatTransfer(QWidget):
             }
             QPushButton#startButton:hover {
                 background-color: #324e70;
-            }
-            QPushButton#startButton:checked {
-                background-color: #d96f4e;
-                color: #ffffff;
             }
             """
         )
@@ -205,10 +197,10 @@ class HeatTransfer(QWidget):
         header_layout.addLayout(heading_layout)
         header_layout.addStretch()
 
-        ready_badge = QLabel("●  READY")
-        ready_badge.setObjectName("readyBadge")
-        ready_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        header_layout.addWidget(ready_badge, alignment=Qt.AlignmentFlag.AlignTop)
+        self.ready_badge = QLabel("●  READY")
+        self.ready_badge.setObjectName("readyBadge")
+        self.ready_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        header_layout.addWidget(self.ready_badge, alignment=Qt.AlignmentFlag.AlignTop)
         page_layout.addLayout(header_layout)
 
         (
@@ -265,6 +257,7 @@ class HeatTransfer(QWidget):
         footer.setObjectName("subtitle")
         footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         page_layout.addWidget(footer)
+        self._update_temperature_summary()
 
     def _create_body_card(
         self, body_number, body_title, accent, slider_name, initial_temperature
@@ -277,7 +270,12 @@ class HeatTransfer(QWidget):
         layout.setSpacing(6)
 
         kicker = QLabel(body_number)
-        kicker.setObjectName("cardKicker")
+        if body_number == "BODY 01":
+            kicker.setObjectName("hotBodyKicker")
+            kicker.setFixedWidth(82)
+        else:
+            kicker.setObjectName("coldBodyKicker")
+            kicker.setFixedWidth(82)
         layout.addWidget(kicker)
 
         name_row = QHBoxLayout()
@@ -331,6 +329,7 @@ class HeatTransfer(QWidget):
         slider.setObjectName(slider_name)
         slider.setRange(0, 200)
         slider.setValue(initial_temperature)
+        slider.setMinimumHeight(21)
         slider.setTickPosition(QSlider.TickPosition.NoTicks)
         layout.addWidget(slider)
 
@@ -350,23 +349,26 @@ class HeatTransfer(QWidget):
         separator.setStyleSheet("background-color: #edf0f5;")
         layout.addWidget(separator)
 
-        layout.addWidget(self._input_label("BODY PROPERTIES"))
         layout.addStretch(1)
-        mass_row, mass_input = self._double_spin_input(
+        layout.addWidget(self._input_label("BODY PROPERTIES"))
+        mass_input_widget, mass_input = self._double_spin_input(
             "Mass", 0.01, 1000.00, 10.00, " kg"
         )
-        hcap_row, hcap_input = self._double_spin_input(
+        hcap_input_widget, hcap_input = self._double_spin_input(
             "H. Cap.", 0.01, 10000.00, 0.40, " J/kg°C"
         )
-        layout.addWidget(mass_row)
-        layout.addWidget(hcap_row)
+        properties_row = QHBoxLayout()
+        properties_row.setSpacing(12)
+        properties_row.addWidget(mass_input_widget, 1)
+        properties_row.addWidget(hcap_input_widget, 1)
+        layout.addLayout(properties_row)
         layout.addStretch()
 
         return card, slider, temperature, liquid, mass_input, hcap_input
 
     def _create_heat_flow(self):
         flow_panel = QWidget()
-        flow_panel.setFixedWidth(150)
+        flow_panel.setFixedWidth(136)
         layout = QVBoxLayout(flow_panel)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
@@ -379,22 +381,24 @@ class HeatTransfer(QWidget):
 
         track = QWidget()
         track.setObjectName("heatFlowTrack")
-        track.setFixedSize(150, 46)
+        track.setFixedSize(132, 44)
         track_layout = QHBoxLayout(track)
-        track_layout.setContentsMargins(9, 0, 9, 0)
-        track_layout.setSpacing(5)
+        track_layout.setContentsMargins(6, 0, 6, 0)
+        track_layout.setSpacing(3)
         layout.addWidget(track, alignment=Qt.AlignmentFlag.AlignCenter)
 
+        self.heat_flow_arrows = []
         for _ in range(3):
             arrow = QLabel("→")
             arrow.setObjectName("heatArrow")
             arrow.setAlignment(Qt.AlignmentFlag.AlignCenter)
             track_layout.addWidget(arrow, 1)
+            self.heat_flow_arrows.append(arrow)
 
-        direction = QLabel("HOT  >  COLD")
-        direction.setObjectName("flowDirection")
-        direction.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(direction)
+        self.heat_flow_direction = QLabel()
+        self.heat_flow_direction.setObjectName("flowDirection")
+        self.heat_flow_direction.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.heat_flow_direction)
         layout.addStretch()
         return flow_panel
 
@@ -403,19 +407,31 @@ class HeatTransfer(QWidget):
         card.setObjectName("controlCard")
         layout = QHBoxLayout(card)
         layout.setContentsMargins(22, 18, 22, 18)
-        layout.setSpacing(16)
+        layout.setSpacing(12)
 
+        simulation_section = QWidget()
+        simulation_layout = QVBoxLayout(simulation_section)
+        simulation_layout.setContentsMargins(0, 0, 0, 0)
+        simulation_layout.setSpacing(6)
         kicker = QLabel("SIMULATION")
         kicker.setObjectName("cardKicker")
         kicker.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        layout.addWidget(kicker)
+        simulation_layout.addWidget(kicker)
 
+        values_row = QHBoxLayout()
+        values_row.setSpacing(12)
         conductivity_row, self.conductivity_input = self._double_spin_input(
             "Conductivity", 0.01, 1000.00, 1.00, " J/s°C"
         )
-        conductivity_row.setFixedWidth(220)
-        layout.addWidget(conductivity_row)
-        layout.addStretch(1)
+        conductivity_row.setFixedWidth(180)
+        values_row.addWidget(conductivity_row)
+        self.temperature_difference = QLabel()
+        self.temperature_difference.setObjectName("temperatureDifference")
+        values_row.addWidget(
+            self.temperature_difference, alignment=Qt.AlignmentFlag.AlignVCenter
+        )
+        simulation_layout.addLayout(values_row)
+        layout.addWidget(simulation_section)
 
         separator = QWidget()
         separator.setFixedSize(1, 52)
@@ -427,6 +443,7 @@ class HeatTransfer(QWidget):
         start_button.setCheckable(True)
         start_button.setMinimumWidth(150)
         self.start_button = start_button
+        self.start_button.clicked.connect(self._toggle_simulation)
         layout.addWidget(start_button)
 
         graphs_button = QPushButton("Graphs")
@@ -449,6 +466,7 @@ class HeatTransfer(QWidget):
         self.hot_liquid.setStyleSheet(
             "background-color: " + color + "; border-radius: 6px;"
         )
+        self._update_temperature_summary()
 
     def _update_cold_temperature(self, value):
         color = self._temperature_color(value)
@@ -457,6 +475,40 @@ class HeatTransfer(QWidget):
         self.cold_liquid.setStyleSheet(
             "background-color: " + color + "; border-radius: 6px;"
         )
+        self._update_temperature_summary()
+
+    def _update_temperature_summary(self):
+        hot_value = self.hot_slider.value()
+        cold_value = self.cold_slider.value()
+
+        if hot_value > cold_value:
+            arrow_text = "→"
+            direction_text = "BODY 01  >  BODY 02"
+        elif hot_value < cold_value:
+            arrow_text = "←"
+            direction_text = "BODY 01  <  BODY 02"
+        else:
+            arrow_text = "="
+            direction_text = "EQUILIBRIUM"
+
+        for arrow in self.heat_flow_arrows:
+            arrow.setText(arrow_text)
+        self.heat_flow_direction.setText(direction_text)
+        self.temperature_difference.setText(
+            "ΔT = " + str(abs(hot_value - cold_value)) + " °C"
+        )
+
+    def _toggle_simulation(self, is_running):
+        if is_running:
+            self.start_button.setText("Stop")
+            self.ready_badge.setText("●  RUNNING")
+            self.ready_badge.setStyleSheet(
+                "color: #9b6517; background-color: #fff0d5;"
+            )
+        else:
+            self.start_button.setText("Start")
+            self.ready_badge.setText("●  READY")
+            self.ready_badge.setStyleSheet("")
 
     def _temperature_color(self, temperature):
         colors = [
@@ -493,6 +545,7 @@ class HeatTransfer(QWidget):
 
     def _double_spin_input(self, label_text, minimum, maximum, value, suffix):
         input_layout = QVBoxLayout()
+        input_layout.setContentsMargins(0, 0, 0, 0)
         input_layout.setSpacing(6)
         input_layout.addWidget(self._input_label(label_text))
 

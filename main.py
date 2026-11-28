@@ -3,8 +3,9 @@
 import sys
 
 from about import AboutWindow
+from Body import Body
 from graph import GraphWindow
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
     QDoubleSpinBox,
@@ -24,6 +25,11 @@ class HeatTransfer(QWidget):
         super().__init__()
         self.about_window = None
         self.graph_window = None
+        self.hot_body = None
+        self.cold_body = None
+        self.conductivity = 0.0
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self._timer_method)
         self.setupUI()
 
     def setupUI(self):
@@ -504,15 +510,32 @@ class HeatTransfer(QWidget):
 
     def _toggle_simulation(self, is_running):
         if is_running:
+            hot_temperature = self.hot_slider.value()
+            cold_temperature = self.cold_slider.value()
+            hot_mass = self.hot_mass_input.value()
+            hot_heat_capacity = self.hot_hcap_input.value()
+            cold_mass = self.cold_mass_input.value()
+            cold_heat_capacity = self.cold_hcap_input.value()
+            conductivity = self.conductivity_input.value()
+
+            self.hot_body = Body(hot_mass, hot_heat_capacity, hot_temperature)
+            self.cold_body = Body(cold_mass, cold_heat_capacity, cold_temperature)
+            self.conductivity = conductivity
+
             self.start_button.setText("Stop")
             self.ready_badge.setText("●  RUNNING")
             self.ready_badge.setStyleSheet(
                 "color: #9b6517; background-color: #fff0d5;"
             )
+            self.timer.start(100)
         else:
+            self.timer.stop()
             self.start_button.setText("Start")
             self.ready_badge.setText("●  READY")
             self.ready_badge.setStyleSheet("")
+
+    def _timer_method(self):
+        pass
 
     def _open_about_window(self):
         if self.about_window is None:

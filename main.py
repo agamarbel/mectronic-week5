@@ -5,14 +5,11 @@ import sys
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QApplication,
-    QAbstractSpinBox,
     QDoubleSpinBox,
-    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QSlider,
-    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -40,9 +37,6 @@ class HeatTransfer(QWidget):
                 color: #17243b;
                 font-family: "Segoe UI", "Arial", sans-serif;
             }
-            QLabel {
-                background: transparent;
-            }
             QLabel#eyebrow {
                 color: #74839b;
                 font-size: 11px;
@@ -66,12 +60,12 @@ class HeatTransfer(QWidget):
                 font-size: 11px;
                 font-weight: 700;
             }
-            QFrame#bodyCard, QFrame#controlCard {
+            QWidget#bodyCard, QWidget#controlCard {
                 background-color: #ffffff;
                 border: 1px solid #e5eaf2;
                 border-radius: 18px;
             }
-            QFrame#heatFlowTrack {
+            QWidget#heatFlowTrack {
                 background-color: #fff0eb;
                 border: 1px solid #ffd9ce;
                 border-radius: 22px;
@@ -81,12 +75,12 @@ class HeatTransfer(QWidget):
                 font-size: 21px;
                 font-weight: 700;
             }
-            QFrame#tankContainer {
+            QWidget#tankContainer {
                 background-color: #f8fafc;
                 border: 2px solid #dfe7f0;
                 border-radius: 13px;
             }
-            QFrame#liquidFill {
+            QWidget#liquidFill {
                 border: none;
                 border-radius: 6px;
             }
@@ -117,7 +111,7 @@ class HeatTransfer(QWidget):
                 font-weight: 600;
                 padding-bottom: 5px;
             }
-            QLabel#fieldLabel {
+            QLabel#inputLabel {
                 color: #7b899e;
                 font-size: 12px;
                 font-weight: 600;
@@ -150,16 +144,10 @@ class HeatTransfer(QWidget):
                 border: 3px solid #ffffff;
                 border-radius: 10px;
             }
-            QSlider#hotSlider::sub-page:horizontal {
+            QSlider#hotSlider::sub-page:horizontal, QSlider#hotSlider::handle:horizontal {
                 background: #ef805d;
             }
-            QSlider#hotSlider::handle:horizontal {
-                background: #ef805d;
-            }
-            QSlider#coldSlider::sub-page:horizontal {
-                background: #4b9ed4;
-            }
-            QSlider#coldSlider::handle:horizontal {
+            QSlider#coldSlider::sub-page:horizontal, QSlider#coldSlider::handle:horizontal {
                 background: #4b9ed4;
             }
             QPushButton {
@@ -281,7 +269,7 @@ class HeatTransfer(QWidget):
     def _create_body_card(
         self, body_number, body_title, accent, slider_name, initial_temperature
     ):
-        card = QFrame()
+        card = QWidget()
         card.setObjectName("bodyCard")
         card.setMinimumWidth(250)
         layout = QVBoxLayout(card)
@@ -304,16 +292,15 @@ class HeatTransfer(QWidget):
         layout.addLayout(name_row)
         layout.addStretch(1)
 
-        tank = QFrame()
+        tank = QWidget()
         tank.setObjectName("tankContainer")
         tank.setFixedSize(150, 72)
-        tank.setAccessibleName(body_title + " liquid tank")
         tank_layout = QVBoxLayout(tank)
         tank_layout.setContentsMargins(5, 5, 5, 5)
         tank_layout.setSpacing(0)
         tank_layout.addStretch()
 
-        liquid = QFrame()
+        liquid = QWidget()
         liquid.setObjectName("liquidFill")
         liquid.setFixedHeight(52)
         liquid.setStyleSheet(
@@ -345,7 +332,6 @@ class HeatTransfer(QWidget):
         slider.setRange(0, 200)
         slider.setValue(initial_temperature)
         slider.setTickPosition(QSlider.TickPosition.NoTicks)
-        slider.setAccessibleName(f"{body_title} temperature")
         layout.addWidget(slider)
 
         range_row = QHBoxLayout()
@@ -359,21 +345,21 @@ class HeatTransfer(QWidget):
         layout.addLayout(range_row)
         layout.addStretch(1)
 
-        separator = QFrame()
-        separator.setFrameShape(QFrame.Shape.HLine)
-        separator.setStyleSheet("color: #edf0f5;")
+        separator = QWidget()
+        separator.setFixedHeight(1)
+        separator.setStyleSheet("background-color: #edf0f5;")
         layout.addWidget(separator)
 
-        layout.addWidget(self._field_label("BODY PROPERTIES"))
+        layout.addWidget(self._input_label("BODY PROPERTIES"))
         layout.addStretch(1)
-        mass_field, mass_input = self._double_spin_field(
+        mass_row, mass_input = self._double_spin_input(
             "Mass", 0.01, 1000.00, 10.00, " kg"
         )
-        hcap_field, hcap_input = self._double_spin_field(
+        hcap_row, hcap_input = self._double_spin_input(
             "H. Cap.", 0.01, 10000.00, 0.40, " J/kg°C"
         )
-        layout.addWidget(mass_field)
-        layout.addWidget(hcap_field)
+        layout.addWidget(mass_row)
+        layout.addWidget(hcap_row)
         layout.addStretch()
 
         return card, slider, temperature, liquid, mass_input, hcap_input
@@ -391,7 +377,7 @@ class HeatTransfer(QWidget):
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(label)
 
-        track = QFrame()
+        track = QWidget()
         track.setObjectName("heatFlowTrack")
         track.setFixedSize(150, 46)
         track_layout = QHBoxLayout(track)
@@ -413,7 +399,7 @@ class HeatTransfer(QWidget):
         return flow_panel
 
     def _create_controls_card(self):
-        card = QFrame()
+        card = QWidget()
         card.setObjectName("controlCard")
         layout = QHBoxLayout(card)
         layout.setContentsMargins(22, 18, 22, 18)
@@ -424,39 +410,31 @@ class HeatTransfer(QWidget):
         kicker.setAlignment(Qt.AlignmentFlag.AlignLeft)
         layout.addWidget(kicker)
 
-        conductivity_field, self.conductivity_input = self._double_spin_field(
+        conductivity_row, self.conductivity_input = self._double_spin_input(
             "Conductivity", 0.01, 1000.00, 1.00, " J/s°C"
         )
-        conductivity_field.setMinimumWidth(220)
-        conductivity_field.setMaximumWidth(300)
-        conductivity_field.setSizePolicy(
-            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
-        )
-        layout.addWidget(conductivity_field, 1)
+        conductivity_row.setFixedWidth(220)
+        layout.addWidget(conductivity_row)
         layout.addStretch(1)
 
-        separator = QFrame()
-        separator.setFrameShape(QFrame.Shape.VLine)
-        separator.setStyleSheet("color: #e8edf4;")
+        separator = QWidget()
+        separator.setFixedSize(1, 52)
+        separator.setStyleSheet("background-color: #e8edf4;")
         layout.addWidget(separator)
 
         start_button = QPushButton("Start")
         start_button.setObjectName("startButton")
         start_button.setCheckable(True)
-        start_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        start_button.setAccessibleName("Start simulation")
         start_button.setMinimumWidth(150)
         self.start_button = start_button
         layout.addWidget(start_button)
 
         graphs_button = QPushButton("Graphs")
-        graphs_button.setCursor(Qt.CursorShape.PointingHandCursor)
         graphs_button.setMinimumWidth(120)
         self.graphs_button = graphs_button
         layout.addWidget(graphs_button)
 
         about_button = QPushButton("About")
-        about_button.setCursor(Qt.CursorShape.PointingHandCursor)
         about_button.setMinimumWidth(120)
         self.about_button = about_button
         layout.addWidget(about_button)
@@ -481,53 +459,57 @@ class HeatTransfer(QWidget):
         )
 
     def _temperature_color(self, temperature):
-        normalized_temperature = min(max(temperature / 200.0, 0.0), 1.0)
-        color_stops = (
-            (0.0, (57, 120, 175)),
-            (0.125, (75, 158, 212)),
-            (0.375, (239, 128, 93)),
-            (1.0, (190, 58, 50)),
-        )
-        for (start, start_color), (end, end_color) in zip(
-            color_stops, color_stops[1:]
-        ):
-            if normalized_temperature <= end:
-                ratio = (normalized_temperature - start) / (end - start)
-                color = tuple(
-                    round(start_value + (end_value - start_value) * ratio)
-                    for start_value, end_value in zip(start_color, end_color)
-                )
-                return "#{:02x}{:02x}{:02x}".format(*color)
-        return "#be3a32"
+        colors = [
+            "#2b78b8",
+            "#347eb5",
+            "#3d84b1",
+            "#488aad",
+            "#5590a9",
+            "#638ea3",
+            "#738d9a",
+            "#838d91",
+            "#938c87",
+            "#a08a7f",
+            "#ad8675",
+            "#b57f68",
+            "#bd7656",
+            "#c96e43",
+            "#d46532",
+            "#dd5d2b",
+            "#e25329",
+            "#e2482b",
+            "#df3e2f",
+            "#d93632",
+            "#d12f35",
+        ]
+        temperature = max(0, min(temperature, 200))
+        color_index = min((temperature + 5) // 10, len(colors) - 1)
+        return colors[color_index]
 
-    @staticmethod
-    def _field_label(text):
+    def _input_label(self, text):
         label = QLabel(text)
-        label.setObjectName("fieldLabel")
+        label.setObjectName("inputLabel")
         return label
 
-    def _double_spin_field(self, label_text, minimum, maximum, value, suffix):
-        field_layout = QVBoxLayout()
-        field_layout.setSpacing(6)
-        field_layout.addWidget(self._field_label(label_text))
+    def _double_spin_input(self, label_text, minimum, maximum, value, suffix):
+        input_layout = QVBoxLayout()
+        input_layout.setSpacing(6)
+        input_layout.addWidget(self._input_label(label_text))
 
-        field = QDoubleSpinBox()
-        field.setRange(minimum, maximum)
-        field.setDecimals(2)
-        field.setSingleStep(0.01)
-        field.setValue(value)
-        field.setSuffix(suffix)
-        field.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.PlusMinus)
-        field.setEnabled(True)
-        field.setReadOnly(False)
-        field.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        field.setAccessibleName(label_text)
+        spin_box = QDoubleSpinBox()
+        spin_box.setRange(minimum, maximum)
+        spin_box.setDecimals(2)
+        spin_box.setSingleStep(0.01)
+        spin_box.setValue(value)
+        spin_box.setSuffix(suffix)
+        spin_box.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.PlusMinus)
+        spin_box.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
 
-        field_layout.addWidget(field)
+        input_layout.addWidget(spin_box)
 
-        wrapper = QWidget()
-        wrapper.setLayout(field_layout)
-        return wrapper, field
+        input_widget = QWidget()
+        input_widget.setLayout(input_layout)
+        return input_widget, spin_box
 
 
 if __name__ == "__main__":

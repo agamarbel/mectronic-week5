@@ -22,6 +22,7 @@ class GraphWindow(QWidget):
         self.setMinimumSize(900, 560)
         self.setObjectName("graphWindow")
         self.samples = []
+        self.plotted_curves = []
         self.started_at = None
 
         self.setStyleSheet(
@@ -157,8 +158,6 @@ class GraphWindow(QWidget):
 
         self.body_selector = QComboBox()
         self.body_selector.addItems(["Body 1", "Body 2"])
-        self.body_selector.currentIndexChanged.connect(self._update_plot_selection)
-        self._update_plot_selection()
         controls_layout.addWidget(self.body_selector)
 
         controls_layout.addStretch()
@@ -198,13 +197,6 @@ class GraphWindow(QWidget):
         self.axes.set_ylim(0, 200)
         self.axes.grid(True, color="#e7ecf3")
 
-        self.body1_line, = self.axes.plot(
-            [], [], color="#df624d", marker="o", label="Body 1"
-        )
-        self.body2_line, = self.axes.plot(
-            [], [], color="#438fbd", marker="o", label="Body 2"
-        )
-        self.axes.legend(frameon=False)
         self.figure.tight_layout()
 
         canvas = FigureCanvas(self.figure)
@@ -233,11 +225,23 @@ class GraphWindow(QWidget):
             return
 
         times = [sample[0] for sample in self.samples]
-        hot_temperatures = [sample[1] for sample in self.samples]
-        cold_temperatures = [sample[2] for sample in self.samples]
-        self.body1_line.set_data(times, hot_temperatures)
-        self.body2_line.set_data(times, cold_temperatures)
-        self._update_plot_selection()
+        selected_body = self.body_selector.currentText()
+        if selected_body == "Body 1":
+            temperatures = [sample[1] for sample in self.samples]
+            color = "#df624d"
+        else:
+            temperatures = [sample[2] for sample in self.samples]
+            color = "#438fbd"
+
+        curve, = self.axes.plot(
+            times,
+            temperatures,
+            color=color,
+            marker="o",
+            label=selected_body,
+        )
+        self.plotted_curves.append(curve)
+        self.axes.legend(frameon=False)
         elapsed = times[-1]
         self.axes.set_xlim(0, max(10, elapsed))
         self.plot_canvas.draw_idle()
@@ -251,8 +255,12 @@ class GraphWindow(QWidget):
             return
 
         self.samples.clear()
-        self.body1_line.set_data([], [])
-        self.body2_line.set_data([], [])
+        for curve in self.plotted_curves:
+            curve.remove()
+        self.plotted_curves.clear()
+        legend = self.axes.get_legend()
+        if legend is not None:
+            legend.remove()
         self.started_at = None
         self.main_window.time_history.clear()
         self.main_window.body1_temp_history.clear()
@@ -260,12 +268,6 @@ class GraphWindow(QWidget):
         self.axes.set_xlim(0, 10)
         self.plot_canvas.draw_idle()
         self.status_label.setText("Graph cleared.")
-
-    def _update_plot_selection(self):
-        show_body1 = self.body_selector.currentIndex() == 0
-        self.body1_line.set_visible(show_body1)
-        self.body2_line.set_visible(not show_body1)
-        self.plot_canvas.draw_idle()
 
     def _export_to_csv(self):
         if self.main_window is None:

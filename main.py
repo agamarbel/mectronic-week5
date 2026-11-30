@@ -586,7 +586,8 @@ class HeatTransfer(QWidget):
         spin_box.setSingleStep(0.01)
         spin_box.setValue(value)
         spin_box.setSuffix(suffix)
-        spin_box.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.PlusMinus)
+        spin_box.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.UpDownArrows)
+        spin_box.setMinimumHeight(34)
         spin_box.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         input_layout.addWidget(spin_box)

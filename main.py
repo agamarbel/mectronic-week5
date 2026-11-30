@@ -394,6 +394,21 @@ class HeatTransfer(QWidget):
             "ΔT = " + str(abs(hot_value - cold_value)) + " °C"
         )
 
+    def _set_inputs_enabled(self, enabled: bool):
+        input_widgets = (
+            self.hot_slider,
+            self.cold_slider,
+            self.hot_mass_input,
+            self.hot_hcap_input,
+            self.cold_mass_input,
+            self.cold_hcap_input,
+            self.hot_power_input,
+            self.cold_power_input,
+            self.conductivity_input,
+        )
+        for widget in input_widgets:
+            widget.setEnabled(enabled)
+
     def _toggle_simulation(self, is_running):
         if is_running:
             hot_temperature = self.hot_slider.value()
@@ -419,9 +434,11 @@ class HeatTransfer(QWidget):
             self.ready_badge.setStyleSheet(
                 "color: #9b6517; background-color: #fff0d5;"
             )
+            self._set_inputs_enabled(False)
             self.timer.start(100)
         else:
             self.timer.stop()
+            self._set_inputs_enabled(True)
             self.start_button.setText("Start")
             self.ready_badge.setText("●  READY")
             self.ready_badge.setStyleSheet("")
@@ -480,6 +497,7 @@ class HeatTransfer(QWidget):
         self.start_button.setChecked(False)
         self.start_button.blockSignals(False)
         self.start_button.setText("Start")
+        self._set_inputs_enabled(True)
         self.ready_badge.setText("●  READY")
         self.ready_badge.setStyleSheet("")
 

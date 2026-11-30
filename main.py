@@ -548,7 +548,7 @@ class HeatTransfer(QWidget):
         spin_box.setValue(value)
         spin_box.setSuffix(suffix)
         spin_box.setButtonSymbols(QDoubleSpinBox.ButtonSymbols.PlusMinus)
-        spin_box.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        spin_box.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         input_layout.addWidget(spin_box)
 

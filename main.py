@@ -252,15 +252,13 @@ class HeatTransfer(QWidget):
         layout.addWidget(power_input_widget)
         layout.addStretch()
 
-        return (
-            card,
+        return (card,
             slider,
             temperature,
             liquid,
             mass_input,
             hcap_input,
-            power_input,
-        )
+            power_input)
 
     def _create_heat_flow(self):
         flow_panel = QWidget()

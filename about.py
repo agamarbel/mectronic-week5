@@ -46,7 +46,7 @@ class AboutWindow(QWidget):
         self.my_linkedin.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.my_linkedin.setOpenExternalLinks(True)
 
-        self.repo_link = QLabel('<a href="https://github.com/agamarbel/mectronic">GitHub Repo</a>', self)
+        self.repo_link = QLabel('<a href="https://github.com/agamarbel/mectronic-week5">GitHub Repo</a>', self)
         self.repo_link.setGeometry(20, 120, 300, 28)
         self.repo_link.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.repo_link.setOpenExternalLinks(True)

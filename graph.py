@@ -1,8 +1,11 @@
 """Simple graph window for the current body temperatures."""
 
 import csv
+import os
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
+from PySide6.QtCore import QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -298,4 +301,12 @@ class GraphWindow(QWidget):
         except OSError as error:
             self.status_label.setText("CSV export failed: " + str(error))
         else:
-            self.status_label.setText("Saved temperature_data.csv.")
+            file_path = os.path.abspath("temperature_data.csv")
+            if QDesktopServices.openUrl(QUrl.fromLocalFile(file_path)):
+                self.status_label.setText(
+                    "Saved and opened temperature_data.csv."
+                )
+            else:
+                self.status_label.setText(
+                    "Saved temperature_data.csv, but it could not be opened."
+                )

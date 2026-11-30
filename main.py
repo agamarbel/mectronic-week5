@@ -376,7 +376,7 @@ class HeatTransfer(QWidget):
         )
 
     def _toggle_simulation(self, is_running):
-        if is_runnin:
+        if is_running:
             hot_temperature = self.hot_slider.value()
             cold_temperature = self.cold_slider.value()
             hot_mass = self.hot_mass_input.value()

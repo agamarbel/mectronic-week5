@@ -85,6 +85,7 @@ class HeatTransfer(QWidget):
             hot_liquid,
             hot_mass_input,
             hot_hcap_input,
+            hot_power_input,
         ) = self._create_body_card(
             body_number="BODY 01",
             body_title="Hot body",
@@ -99,6 +100,7 @@ class HeatTransfer(QWidget):
             cold_liquid,
             cold_mass_input,
             cold_hcap_input,
+            cold_power_input,
         ) = self._create_body_card(
             body_number="BODY 02",
             body_title="Cold body",
@@ -116,6 +118,8 @@ class HeatTransfer(QWidget):
         self.hot_hcap_input = hot_hcap_input
         self.cold_mass_input = cold_mass_input
         self.cold_hcap_input = cold_hcap_input
+        self.hot_power_input = hot_power_input
+        self.cold_power_input = cold_power_input
         hot_slider.valueChanged.connect(self._update_hot_temperature)
         cold_slider.valueChanged.connect(self._update_cold_temperature)
 
@@ -237,9 +241,22 @@ class HeatTransfer(QWidget):
         properties_row.addWidget(mass_input_widget, 1)
         properties_row.addWidget(hcap_input_widget, 1)
         layout.addLayout(properties_row)
+
+        power_input_widget, power_input = self._double_spin_input(
+            "Heater Power", 0.00, 500.00, 0.00, " W"
+        )
+        layout.addWidget(power_input_widget)
         layout.addStretch()
 
-        return card, slider, temperature, liquid, mass_input, hcap_input
+        return (
+            card,
+            slider,
+            temperature,
+            liquid,
+            mass_input,
+            hcap_input,
+            power_input,
+        )
 
     def _create_heat_flow(self):
         flow_panel = QWidget()

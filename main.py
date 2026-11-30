@@ -401,8 +401,23 @@ class HeatTransfer(QWidget):
     def _set_slider_color(self, slider, temperature):
         color = self._temperature_color(temperature)
         slider.setStyleSheet(
-            "QSlider::sub-page:horizontal, QSlider::handle:horizontal "
-            "{ background-color: " + color + "; }"
+            "QSlider::groove:horizontal {"
+            "height: 6px;"
+            "border-radius: 3px;"
+            "background: #dce3ec;"
+            "}"
+            "QSlider::sub-page:horizontal {"
+            "height: 6px;"
+            "border-radius: 3px;"
+            "background: " + color + ";"
+            "}"
+            "QSlider::handle:horizontal {"
+            "width: 12px;"
+            "height: 12px;"
+            "margin: -3px 0;"
+            "border-radius: 6px;"
+            "background: " + color + ";"
+            "}"
         )
 
     def _set_inputs_enabled(self, enabled: bool):

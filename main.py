@@ -147,10 +147,10 @@ class HeatTransfer(QWidget):
         kicker = QLabel(body_number)
         if body_number == "BODY 01":
             kicker.setObjectName("hotBodyKicker")
-            kicker.setFixedWidth(82)
         else:
             kicker.setObjectName("coldBodyKicker")
             kicker.setFixedWidth(82)
+
         layout.addWidget(kicker)
 
         name_row = QHBoxLayout()
@@ -376,7 +376,7 @@ class HeatTransfer(QWidget):
         )
 
     def _toggle_simulation(self, is_running):
-        if is_running:
+        if is_runnin:
             hot_temperature = self.hot_slider.value()
             cold_temperature = self.cold_slider.value()
             hot_mass = self.hot_mass_input.value()

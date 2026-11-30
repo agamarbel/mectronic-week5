@@ -4,6 +4,7 @@ import csv
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from matplotlib.figure import Figure
 from PySide6.QtWidgets import (
+    QComboBox,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -92,6 +93,15 @@ class GraphWindow(QWidget):
             QPushButton#drawButton:hover {
                 background-color: #324e70;
             }
+            QComboBox {
+                min-height: 36px;
+                border: 1px solid #dce3ec;
+                border-radius: 9px;
+                background-color: #f7f9fc;
+                color: #43536b;
+                padding: 4px 10px;
+                font-size: 13px;
+            }
             """
         )
 
@@ -140,6 +150,16 @@ class GraphWindow(QWidget):
         cold_indicator = QLabel("BODY 02 · COLD")
         cold_indicator.setObjectName("coldBodyTag")
         controls_layout.addWidget(cold_indicator)
+
+        body_label = QLabel("Body to plot")
+        body_label.setObjectName("statusLabel")
+        controls_layout.addWidget(body_label)
+
+        self.body_selector = QComboBox()
+        self.body_selector.addItems(["Body 1", "Body 2"])
+        self.body_selector.currentIndexChanged.connect(self._update_plot_selection)
+        self._update_plot_selection()
+        controls_layout.addWidget(self.body_selector)
 
         controls_layout.addStretch()
 
@@ -217,6 +237,7 @@ class GraphWindow(QWidget):
         cold_temperatures = [sample[2] for sample in self.samples]
         self.body1_line.set_data(times, hot_temperatures)
         self.body2_line.set_data(times, cold_temperatures)
+        self._update_plot_selection()
         elapsed = times[-1]
         self.axes.set_xlim(0, max(10, elapsed))
         self.plot_canvas.draw_idle()
@@ -239,6 +260,12 @@ class GraphWindow(QWidget):
         self.axes.set_xlim(0, 10)
         self.plot_canvas.draw_idle()
         self.status_label.setText("Graph cleared.")
+
+    def _update_plot_selection(self):
+        show_body1 = self.body_selector.currentIndex() == 0
+        self.body1_line.set_visible(show_body1)
+        self.body2_line.set_visible(not show_body1)
+        self.plot_canvas.draw_idle()
 
     def _export_to_csv(self):
         if self.main_window is None:

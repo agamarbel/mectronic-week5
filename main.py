@@ -431,16 +431,10 @@ class HeatTransfer(QWidget):
             return
 
         dt = 0.1
-        q = (
-            self.conductivity
-            * (self.hot_body.temperature - self.cold_body.temperature)
-            * dt
-        )
+        q = (self.conductivity* (self.hot_body.temperature - self.cold_body.temperature)* dt)
 
-        # TODO: Include self.hot_power * dt alongside -q for Body 1.
-        hot_temperature = self.hot_body.add_heat(-q)
-        # TODO: Include self.cold_power * dt alongside q for Body 2.
-        cold_temperature = self.cold_body.add_heat(q)
+        hot_temperature = self.hot_body.add_heat(-q + self.hot_power * dt)
+        cold_temperature = self.cold_body.add_heat(q + self.cold_power * dt)
 
         if hot_temperature < 0:
             hot_temperature = 0
@@ -476,8 +470,9 @@ class HeatTransfer(QWidget):
             self.body1_temp_history.append(hot_temperature)
             self.body2_temp_history.append(cold_temperature)
 
-        if abs(hot_temperature - cold_temperature) < 0.01:
+        if (self.hot_power == 0 and self.cold_power == 0 and abs(hot_temperature - cold_temperature) < 0.01):
             self._stop_simulation()
+
 
     def _stop_simulation(self):
         self.timer.stop()

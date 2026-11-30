@@ -236,12 +236,18 @@ class GraphWindow(QWidget):
             temperatures = [sample[2] for sample in self.samples]
             color = "#438fbd"
 
+        legend_label = selected_body
+        for plotted_curve in self.plotted_curves:
+            if plotted_curve.get_label() == selected_body:
+                legend_label = "_nolegend_"
+                break
+
         curve, = self.axes.plot(
             times,
             temperatures,
             color=color,
             marker="o",
-            label=selected_body,
+            label=legend_label,
         )
         self.plotted_curves.append(curve)
         self.axes.legend(frameon=False)

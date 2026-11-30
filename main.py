@@ -112,6 +112,8 @@ class HeatTransfer(QWidget):
         )
         self.hot_slider = hot_slider
         self.cold_slider = cold_slider
+        self._set_slider_color(self.hot_slider, self.hot_slider.value())
+        self._set_slider_color(self.cold_slider, self.cold_slider.value())
         self.hot_temperature = hot_temperature
         self.cold_temperature = cold_temperature
         self.hot_liquid = hot_liquid
@@ -357,6 +359,7 @@ class HeatTransfer(QWidget):
 
     def _update_hot_temperature(self, value):
         color = self._temperature_color(value)
+        self._set_slider_color(self.hot_slider, value)
         self.hot_temperature.setText(str(value))
         self.hot_temperature.setStyleSheet("color: " + color + ";")
         self.hot_liquid.setStyleSheet(
@@ -366,6 +369,7 @@ class HeatTransfer(QWidget):
 
     def _update_cold_temperature(self, value):
         color = self._temperature_color(value)
+        self._set_slider_color(self.cold_slider, value)
         self.cold_temperature.setText(str(value))
         self.cold_temperature.setStyleSheet("color: " + color + ";")
         self.cold_liquid.setStyleSheet(
@@ -392,6 +396,13 @@ class HeatTransfer(QWidget):
         self.heat_flow_direction.setText(direction_text)
         self.temperature_difference.setText(
             "ΔT = " + str(abs(hot_value - cold_value)) + " °C"
+        )
+
+    def _set_slider_color(self, slider, temperature):
+        color = self._temperature_color(temperature)
+        slider.setStyleSheet(
+            "QSlider::sub-page:horizontal, QSlider::handle:horizontal "
+            "{ background-color: " + color + "; }"
         )
 
     def _set_inputs_enabled(self, enabled: bool):

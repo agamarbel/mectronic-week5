@@ -128,7 +128,7 @@ class HeatTransfer(QWidget):
 
         page_layout.addWidget(self._create_controls_card())
 
-        footer = QLabel("Visual prototype • no heat-transfer calculation")
+        footer = QLabel("Heat transfer simulation • step dt = 0.1 s")
         footer.setObjectName("subtitle")
         footer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         page_layout.addWidget(footer)
@@ -149,7 +149,7 @@ class HeatTransfer(QWidget):
             kicker.setObjectName("hotBodyKicker")
         else:
             kicker.setObjectName("coldBodyKicker")
-            kicker.setFixedWidth(82)
+        kicker.setFixedWidth(82)
 
         layout.addWidget(kicker)
 

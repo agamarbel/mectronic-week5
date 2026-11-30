@@ -29,6 +29,8 @@ class HeatTransfer(QWidget):
         self.hot_body = None
         self.cold_body = None
         self.conductivity = 0.0
+        self.hot_power = 0.0
+        self.cold_power = 0.0
         self.time_history = []
         self.body1_temp_history = []
         self.body2_temp_history = []
@@ -398,8 +400,10 @@ class HeatTransfer(QWidget):
             cold_temperature = self.cold_slider.value()
             hot_mass = self.hot_mass_input.value()
             hot_heat_capacity = self.hot_hcap_input.value()
+            self.hot_power = self.hot_power_input.value()
             cold_mass = self.cold_mass_input.value()
             cold_heat_capacity = self.cold_hcap_input.value()
+            self.cold_power = self.cold_power_input.value()
             conductivity = self.conductivity_input.value()
 
             self.hot_body = Body(hot_mass, hot_heat_capacity, hot_temperature)
@@ -433,7 +437,9 @@ class HeatTransfer(QWidget):
             * dt
         )
 
+        # TODO: Include self.hot_power * dt alongside -q for Body 1.
         hot_temperature = self.hot_body.add_heat(-q)
+        # TODO: Include self.cold_power * dt alongside q for Body 2.
         cold_temperature = self.cold_body.add_heat(q)
 
         if hot_temperature < 0:

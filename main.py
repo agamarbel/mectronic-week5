@@ -79,58 +79,42 @@ class HeatTransfer(QWidget):
         header_layout.addWidget(self.ready_badge, alignment=Qt.AlignmentFlag.AlignTop)
         page_layout.addLayout(header_layout)
 
-        (
-            hot_card,
-            hot_slider,
-            hot_temperature,
-            hot_liquid,
-            hot_mass_input,
-            hot_hcap_input,
-            hot_power_input,
-        ) = self._create_body_card(
+        hot_widgets = self._create_body_card(
             body_number="BODY 01",
             body_title="Hot body",
             accent="#ef805d",
             slider_name="hotSlider",
             initial_temperature=75,
         )
-        (
-            cold_card,
-            cold_slider,
-            cold_temperature,
-            cold_liquid,
-            cold_mass_input,
-            cold_hcap_input,
-            cold_power_input,
-        ) = self._create_body_card(
+        cold_widgets = self._create_body_card(
             body_number="BODY 02",
             body_title="Cold body",
             accent="#4b9ed4",
             slider_name="coldSlider",
             initial_temperature=25,
         )
-        self.hot_slider = hot_slider
-        self.cold_slider = cold_slider
+        self.hot_slider = hot_widgets["slider"]
+        self.cold_slider = cold_widgets["slider"]
         self._set_slider_color(self.hot_slider, self.hot_slider.value())
         self._set_slider_color(self.cold_slider, self.cold_slider.value())
-        self.hot_temperature = hot_temperature
-        self.cold_temperature = cold_temperature
-        self.hot_liquid = hot_liquid
-        self.cold_liquid = cold_liquid
-        self.hot_mass_input = hot_mass_input
-        self.hot_hcap_input = hot_hcap_input
-        self.cold_mass_input = cold_mass_input
-        self.cold_hcap_input = cold_hcap_input
-        self.hot_power_input = hot_power_input
-        self.cold_power_input = cold_power_input
-        hot_slider.valueChanged.connect(self._update_hot_temperature)
-        cold_slider.valueChanged.connect(self._update_cold_temperature)
+        self.hot_temperature = hot_widgets["temperature"]
+        self.cold_temperature = cold_widgets["temperature"]
+        self.hot_liquid = hot_widgets["liquid"]
+        self.cold_liquid = cold_widgets["liquid"]
+        self.hot_mass_input = hot_widgets["mass_input"]
+        self.hot_hcap_input = hot_widgets["hcap_input"]
+        self.cold_mass_input = cold_widgets["mass_input"]
+        self.cold_hcap_input = cold_widgets["hcap_input"]
+        self.hot_power_input = hot_widgets["power_input"]
+        self.cold_power_input = cold_widgets["power_input"]
+        self.hot_slider.valueChanged.connect(self._update_hot_temperature)
+        self.cold_slider.valueChanged.connect(self._update_cold_temperature)
 
         body_row = QHBoxLayout()
         body_row.setSpacing(18)
-        body_row.addWidget(hot_card, 1)
+        body_row.addWidget(hot_widgets["card"], 1)
         body_row.addWidget(self._create_heat_flow())
-        body_row.addWidget(cold_card, 1)
+        body_row.addWidget(cold_widgets["card"], 1)
         page_layout.addLayout(body_row, stretch=1)
 
         page_layout.addWidget(self._create_controls_card())
@@ -250,13 +234,15 @@ class HeatTransfer(QWidget):
         layout.addWidget(power_input_widget)
         layout.addStretch()
 
-        return (card,
-            slider,
-            temperature,
-            liquid,
-            mass_input,
-            hcap_input,
-            power_input)
+        return {
+            "card": card,
+            "slider": slider,
+            "temperature": temperature,
+            "liquid": liquid,
+            "mass_input": mass_input,
+            "hcap_input": hcap_input,
+            "power_input": power_input,
+        }
 
     def _create_heat_flow(self):
         flow_panel = QWidget()

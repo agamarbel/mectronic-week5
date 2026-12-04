@@ -19,8 +19,6 @@ from PySide6.QtWidgets import (
 
 
 class HeatTransfer(QWidget):
-    """Main window containing the heat transfer exercise controls."""
-
     def __init__(self):
         super().__init__()
         self.about_window = None
@@ -59,9 +57,9 @@ class HeatTransfer(QWidget):
         heading_layout = QVBoxLayout()
         heading_layout.setSpacing(5)
 
-        eyebrow = QLabel("THERMAL SYSTEMS")
-        eyebrow.setObjectName("eyebrow")
-        heading_layout.addWidget(eyebrow)
+        system_label = QLabel("THERMAL SYSTEMS")
+        system_label.setObjectName("systemLabel")
+        heading_layout.addWidget(system_label)
 
         title = QLabel("Heat Transfer Lab")
         title.setObjectName("pageTitle")
@@ -74,7 +72,7 @@ class HeatTransfer(QWidget):
         header_layout.addStretch()
 
         self.ready_badge = QLabel("●  READY")
-        self.ready_badge.setObjectName("readyBadge")
+        self.ready_badge.setObjectName("statusBadge")
         self.ready_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         header_layout.addWidget(self.ready_badge, alignment=Qt.AlignmentFlag.AlignTop)
         page_layout.addLayout(header_layout)
@@ -135,14 +133,14 @@ class HeatTransfer(QWidget):
         layout.setContentsMargins(24, 12, 24, 12)
         layout.setSpacing(6)
 
-        kicker = QLabel(body_number)
+        section_label = QLabel(body_number)
         if body_number == "BODY 01":
-            kicker.setObjectName("hotBodyKicker")
+            section_label.setObjectName("hotBodyTag")
         else:
-            kicker.setObjectName("coldBodyKicker")
-        kicker.setFixedWidth(82)
+            section_label.setObjectName("coldBodyTag")
+        section_label.setFixedWidth(82)
 
-        layout.addWidget(kicker)
+        layout.addWidget(section_label)
 
         name_row = QHBoxLayout()
         name_row.setSpacing(10)
@@ -253,7 +251,7 @@ class HeatTransfer(QWidget):
         layout.addStretch()
 
         label = QLabel("HEAT FLOW")
-        label.setObjectName("cardKicker")
+        label.setObjectName("sectionLabel")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(label)
 
@@ -291,10 +289,10 @@ class HeatTransfer(QWidget):
         simulation_layout = QVBoxLayout(simulation_section)
         simulation_layout.setContentsMargins(0, 0, 0, 0)
         simulation_layout.setSpacing(6)
-        kicker = QLabel("SIMULATION")
-        kicker.setObjectName("cardKicker")
-        kicker.setAlignment(Qt.AlignmentFlag.AlignLeft)
-        simulation_layout.addWidget(kicker)
+        section_label = QLabel("SIMULATION")
+        section_label.setObjectName("sectionLabel")
+        section_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        simulation_layout.addWidget(section_label)
 
         values_row = QHBoxLayout()
         values_row.setSpacing(12)

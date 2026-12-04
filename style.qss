@@ -2,15 +2,15 @@ QWidget#heatTransferWindow {
     background-color: #eef2f7;
     color: #17243b;
 }
-QLabel#eyebrow, QLabel#cardKicker, QLabel#flowDirection,
-QLabel#hotBodyKicker, QLabel#coldBodyKicker,
+QLabel#systemLabel, QLabel#sectionLabel, QLabel#flowDirection,
+QLabel#hotBodyTag, QLabel#coldBodyTag,
 QLabel#pageTitle, QLabel#bodyTitle {
     font-weight: 700;
 }
 QLabel#pageTitle, QLabel#bodyTitle {
     color: #17243b;
 }
-QLabel#eyebrow {
+QLabel#systemLabel {
     color: #74839b;
     font-size: 11px;
 }
@@ -21,7 +21,7 @@ QLabel#subtitle {
     color: #78869c;
     font-size: 13px;
 }
-QLabel#readyBadge {
+QLabel#statusBadge {
     color: #368a70;
     background-color: #e3f4ed;
     border-radius: 12px;
@@ -53,25 +53,25 @@ QWidget#liquidFill {
     border: none;
     border-radius: 6px;
 }
-QLabel#cardKicker, QLabel#flowDirection {
+QLabel#sectionLabel, QLabel#flowDirection {
     font-size: 10px;
 }
-QLabel#cardKicker {
+QLabel#sectionLabel {
     color: #8996a9;
 }
 QLabel#flowDirection {
     color: #8592a5;
 }
-QLabel#hotBodyKicker, QLabel#coldBodyKicker {
+QLabel#hotBodyTag, QLabel#coldBodyTag {
     border-radius: 8px;
     padding: 5px 8px;
     font-size: 10px;
 }
-QLabel#hotBodyKicker {
+QLabel#hotBodyTag {
     color: #a95f43;
     background-color: #fff0e9;
 }
-QLabel#coldBodyKicker {
+QLabel#coldBodyTag {
     color: #3c789b;
     background-color: #edf5fb;
 }

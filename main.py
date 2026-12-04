@@ -516,8 +516,7 @@ class HeatTransfer(QWidget):
         self.about_window.show()
 
     def _open_graph_window(self):
-        if self.graph_window is None:
-            self.graph_window = GraphWindow(self)
+        self.graph_window = GraphWindow(self)
         self.graph_window.show()
 
     def _temperature_color(self, temperature):

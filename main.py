@@ -1,7 +1,6 @@
 
 import sys
 import os
-import time
 
 from about import AboutWindow
 from Body import Body
@@ -34,7 +33,7 @@ class HeatTransfer(QWidget):
         self.time_history = []
         self.body1_temp_history = []
         self.body2_temp_history = []
-        self.sim_start_time = None
+        self.sim_time = 0.0
         self.timer = QTimer(self)
         self.timer.timeout.connect(self._timer_method)
         self.setupUI()
@@ -451,7 +450,7 @@ class HeatTransfer(QWidget):
             self.time_history = []
             self.body1_temp_history = []
             self.body2_temp_history = []
-            self.sim_start_time = time.time()
+            self.sim_time = 0.0
 
             self.start_button.setText("Stop")
             self.ready_badge.setText("●  RUNNING")
@@ -505,11 +504,10 @@ class HeatTransfer(QWidget):
         self._update_hot_temperature(hot_slider_value)
         self._update_cold_temperature(cold_slider_value)
       
-        if self.sim_start_time is not None:
-            elapsed_time = time.time() - self.sim_start_time
-            self.time_history.append(elapsed_time)
-            self.body1_temp_history.append(hot_temperature)
-            self.body2_temp_history.append(cold_temperature)
+        self.sim_time += dt
+        self.time_history.append(round(self.sim_time, 2))
+        self.body1_temp_history.append(hot_temperature)
+        self.body2_temp_history.append(cold_temperature)
 
         if (self.hot_power == 0 and self.cold_power == 0 and abs(hot_temperature - cold_temperature) < 0.01):
             self._stop_simulation()
